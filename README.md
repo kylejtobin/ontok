@@ -1,45 +1,44 @@
 # Ontok
 
-Ontok exists so an organization can state, once, what its work is and what that work is for, in terms every person, program, and agent shares, and then hold every result against that purpose.
+Ontok is a classification system for an organization's work and what that work is worth. It defines nineteen kinds, and an organization classifies its own work by defining more specific kinds from them.
 
-## Why
+It is intended as the foundation for an event-sourced, semantically typed, declarative operating system for an organization. Ontok itself is only the classification.
 
-Every company can buy the same software and the same models. What it cannot buy is how it does its own work and why. Today that lives in tools, settings, and people's heads, written many times and agreed nowhere. An agent cannot act safely on a purpose nobody has stated.
+## The ten kinds that describe an organization's work
 
-## The idea
+| Kind | Definition |
+| --- | --- |
+| Purpose | An intended organizational end expressed through a composition of desired outcomes. |
+| Activity | A unit of work that transforms inputs into defined outcomes. |
+| Process | An organized composition of activities that collectively accomplishes a purpose. |
+| Role | A defined set of responsibilities associated with participation in organizational work. |
+| Authority | The formally established permission or power to perform actions, make decisions, or create obligations. |
+| Rule | A declarative constraint or requirement governing what is valid, permitted, required, or prohibited. |
+| Decision | A determination that selects among possible outcomes according to applicable rules and available context. |
+| Event | An asserted occurrence that may trigger or affect organizational work. |
+| Interaction | An exchange between participants that communicates information, transfers responsibility, or coordinates work. |
+| Outcome | A resulting or intended state produced or maintained through organizational activity. |
 
-Start from the end. A **Purpose** is a set of **Outcomes**, and an Outcome is a state that work produces or maintains.
+## The nine kinds that describe what the work is worth
 
-An Outcome is the same thing whether it is wanted or has happened. Inside a Purpose it is intended. Inside an **Event** it occurred. That is why a result can be held against a purpose: they are one kind of thing in two places.
+Value is the general kind. The other eight are the dimensions on which value is assessed, and each is a more specific form of Value.
 
-## Work
+| Kind | Definition |
+| --- | --- |
+| Value | The worth or significance of something relative to a need, interest, or purpose, expressed through one or more dimensions of benefit or harm. |
+| Economic | Money earned, saved, preserved, or made available. |
+| Time | Time saved, gained, or made available. |
+| Quality | Fitness for purpose, correctness, and reliability. |
+| Risk | Reduced exposure to uncertain adverse outcomes. |
+| Capability | Increased ability to accomplish something. |
+| Human Welfare | Satisfaction, wellbeing, safety, and fulfillment. |
+| Relationships | Trust, loyalty, reputation, and strength of relationships. |
+| Resources | Availability and preservation of scarce assets or materials. |
 
-- **Activity.** A unit of work that turns inputs into defined outcomes.
-- **Process.** Activities composed to accomplish a purpose. It has no goal attached to it. Its outcomes are its purpose.
-- **Role.** A set of responsibilities. Who answers for them is a separate fact, and it can be a person, a program, or nobody yet.
-- **Authority.** A formally established power to act, to decide, or to create obligations, held by someone on a stated basis.
-- **Rule.** What is valid, permitted, required, or prohibited, for a stated target in a stated context.
-- **Decision.** One whole case selected: the situation, the rule that applies, and what follows. There is no separate list of options to disagree with.
-- **Event.** An assertion that something happened. Later work can require it.
-- **Interaction.** An exchange that communicates, transfers a responsibility, or coordinates work.
+## How an organization classifies its own work with these kinds
 
-Order is never drawn. Work that depends on other work requires it as an input.
+An organization does not use the nineteen kinds as they stand. It defines its own, more specific kinds from them. For example, a refund approval is a more specific Decision, and a customer support agent is a more specific Role.
 
-## Value
+This is called narrowing. Narrowing is the specialization of an existing kind by restricting its permissible constituents, types, cardinalities, relationships, or alternatives without changing the underlying meaning of the kind.
 
-**Value** is the worth of something relative to a need, an interest, or a purpose, as benefit, harm, or no change. It has eight dimensions: Economic, Time, Quality, Risk, Capability, Human Welfare, Relationships, and Resources. They are never collapsed into one number.
-
-## Four commitments
-
-1. **Nothing is said twice.** If two statements would have to agree, one of them is removed.
-2. **A wrong combination has no form.** It is excluded by how things are built, with nothing checked afterward.
-3. **Declaring is not doing, and asserting is not proving.** A defined activity has not been performed. A recorded event is a claim about the world.
-4. **Identity belongs to particulars, and time belongs to the record.** A person, a program, and the thing being worked on carry identity. Definitions do not. Change is the history of what was recorded.
-
-## What it is not
-
-Ontok does not run anything. It is defined by these meanings and by no programming language. A data model and a semantic layer can be produced from it, and it replaces neither.
-
-## Using it
-
-An organization declares its own kinds by narrowing these nineteen. Begin with one flow of work, as coarse as you need, and narrow it as you learn.
+Anything valid as the narrowed kind is also valid as the kind it came from. A refund approval is still a Decision, so anything that works with Decisions works with it.
