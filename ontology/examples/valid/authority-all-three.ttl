@@ -1,0 +1,38 @@
+# Valid: authority all three.
+
+@prefix ex: <https://example.org/acme#> .
+@prefix ontok: <https://w3id.org/ontok#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:bob a ex:Person .
+
+ex:RefundApproval a owl:Class ;
+    rdfs:subClassOf ontok:Decision .
+
+ex:alice a ex:Person .
+
+ex:Person rdfs:subClassOf ontok:Entity .
+
+ex:RefundIssued rdfs:subClassOf ontok:State .
+
+[] a ontok:Authority ;
+    ontok:establishedBy [ a ex:Charter ] ;
+    ontok:grants [ a ontok:DecisionGrant ;
+            ontok:empowersDecision ex:RefundApproval ],
+        [ a ontok:ObligationGrant ;
+            ontok:empowersObligation [ a ontok:Requirement ;
+                    ontok:hasContext [ a ex:RefundRequest ] ;
+                    ontok:hasTarget [ a ontok:Activity ;
+                            ontok:hasInput [ a ex:RefundRequest ] ;
+                            ontok:resultsIn [ a ontok:ProducedOutcome ;
+                                    ontok:hasState [ a ex:RefundIssued ] ] ] ] ],
+        [ a ontok:ActionGrant ;
+            ontok:permitsAction [ a ontok:Permission ;
+                    ontok:hasContext [ a ex:RefundRequest ] ;
+                    ontok:hasTarget [ a ontok:Activity ;
+                            ontok:hasInput [ a ex:RefundRequest ] ;
+                            ontok:resultsIn [ a ontok:ProducedOutcome ;
+                                    ontok:hasState [ a ex:RefundIssued ] ] ] ] ] ;
+    ontok:heldBy ex:alice .
+
