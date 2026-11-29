@@ -82,22 +82,13 @@ os:DecisionClass
 # Naming (rfc 2.6, 5.1)
 #################################################################
 
-# Every entity is named.
+# Every entity is named (rfc 5.1). A shape cannot check that an identifier never
+# changes, is never reused, or carries no meaning; the RFC places those
+# requirements on the organization.
 os:EntityShape
     a sh:NodeShape ;
     sh:targetClass ontok:Entity ;
     sh:nodeKind sh:IRI .
-
-# Every other instance is an unnamed value.
-os:UnnamedValueShape
-    a sh:NodeShape ;
-    sh:targetClass
-        ontok:Outcome , ontok:Purpose , ontok:Activity , ontok:Rule ,
-        ontok:Decision , ontok:Role , ontok:Authority , ontok:Interaction ,
-        ontok:Event , ontok:Value ,
-        ontok:State , ontok:Participation , ontok:Grant , ontok:Need , ontok:Interest ,
-        ontok:Assessment ;
-    sh:nodeKind sh:BlankNode .
 
 
 #################################################################
@@ -589,60 +580,6 @@ os:ResourcesAssessmentShape
         [ sh:class ontok:PreservationAssessment ]
     ) .
 
-# What a form concerns is stated on the Assessment, unless it is already the
-# subject or the basis of the enclosing Value (rfc 3.11). These three shapes
-# state that exception. A Requirement, an Outcome, or an Activity can be the
-# subject of a Value. A Purpose can be its subject or its basis.
-
-os:PurposeStatedOrEnclosing
-    a sh:NodeShape ;
-    sh:or (
-        [ sh:property [ sh:path ontok:concerns ; sh:minCount 1 ] ]
-        [ sh:property [
-            sh:path ( [ sh:inversePath ontok:hasAssessment ] ontok:relativeTo ) ;
-            sh:qualifiedValueShape [ sh:class ontok:Purpose ] ;
-            sh:qualifiedMinCount 1
-        ] ]
-        [ sh:property [
-            sh:path ( [ sh:inversePath ontok:hasAssessment ] ontok:hasSubject ) ;
-            sh:qualifiedValueShape [ sh:class ontok:Purpose ] ;
-            sh:qualifiedMinCount 1
-        ] ]
-    ) .
-
-os:RequirementStatedOrEnclosing
-    a sh:NodeShape ;
-    sh:or (
-        [ sh:property [ sh:path ontok:concerns ; sh:minCount 1 ] ]
-        [ sh:property [
-            sh:path ( [ sh:inversePath ontok:hasAssessment ] ontok:hasSubject ) ;
-            sh:qualifiedValueShape [ sh:class ontok:Requirement ] ;
-            sh:qualifiedMinCount 1
-        ] ]
-    ) .
-
-os:OutcomeStatedOrEnclosing
-    a sh:NodeShape ;
-    sh:or (
-        [ sh:property [ sh:path ontok:concerns ; sh:minCount 1 ] ]
-        [ sh:property [
-            sh:path ( [ sh:inversePath ontok:hasAssessment ] ontok:hasSubject ) ;
-            sh:qualifiedValueShape [ sh:class ontok:Outcome ] ;
-            sh:qualifiedMinCount 1
-        ] ]
-    ) .
-
-os:ActivityStatedOrEnclosing
-    a sh:NodeShape ;
-    sh:or (
-        [ sh:property [ sh:path ontok:concerns ; sh:minCount 1 ] ]
-        [ sh:property [
-            sh:path ( [ sh:inversePath ontok:hasAssessment ] ontok:hasSubject ) ;
-            sh:qualifiedValueShape [ sh:class ontok:Activity ] ;
-            sh:qualifiedMinCount 1
-        ] ]
-    ) .
-
 # Forms that concern an Ontok class.
 
 os:FitnessAssessmentShape
@@ -650,60 +587,60 @@ os:FitnessAssessmentShape
     sh:targetClass ontok:FitnessAssessment ;
     sh:property [
         sh:path ontok:concerns ;
+        sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:class ontok:Purpose
-    ] ;
-    sh:node os:PurposeStatedOrEnclosing .
+    ] .
 
 os:CorrectnessAssessmentShape
     a sh:NodeShape ;
     sh:targetClass ontok:CorrectnessAssessment ;
     sh:property [
         sh:path ontok:concerns ;
+        sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:class ontok:Requirement
-    ] ;
-    sh:node os:RequirementStatedOrEnclosing .
+    ] .
 
 os:ReliabilityAssessmentShape
     a sh:NodeShape ;
     sh:targetClass ontok:ReliabilityAssessment ;
     sh:property [
         sh:path ontok:concerns ;
+        sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:class ontok:Outcome
-    ] ;
-    sh:node os:OutcomeStatedOrEnclosing .
+    ] .
 
 os:RiskAssessmentShape
     a sh:NodeShape ;
     sh:targetClass ontok:RiskAssessment ;
     sh:property [
         sh:path ontok:concerns ;
+        sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:class ontok:Outcome
-    ] ;
-    sh:node os:OutcomeStatedOrEnclosing .
+    ] .
 
 os:CapabilityAssessmentShape
     a sh:NodeShape ;
     sh:targetClass ontok:CapabilityAssessment ;
     sh:property [
         sh:path ontok:concerns ;
+        sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:class ontok:Activity
-    ] ;
-    sh:node os:ActivityStatedOrEnclosing .
+    ] .
 
 os:FulfillmentAssessmentShape
     a sh:NodeShape ;
     sh:targetClass ontok:FulfillmentAssessment ;
     sh:property [
         sh:path ontok:concerns ;
+        sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:class ontok:Purpose
-    ] ;
-    sh:node os:PurposeStatedOrEnclosing .
+    ] .
 
 # Forms that concern nothing in Ontok.
 

@@ -1,4 +1,4 @@
-# Valid: capability, activity is the subject.
+# Valid: fitness concerning a purpose like the basis.
 
 @prefix ex: <https://example.org/acme#> .
 @prefix ontok: <https://w3id.org/ontok#> .
@@ -16,14 +16,17 @@ ex:Person rdfs:subClassOf ontok:Entity .
 
 ex:RefundIssued rdfs:subClassOf ontok:State .
 
-[] a ontok:Capability ;
-    ontok:hasAssessment [ a ontok:CapabilityAssessment ;
+[] a ontok:Quality ;
+    ontok:hasAssessment [ a ontok:FitnessAssessment ;
+            ontok:concerns [ a ontok:Purpose ;
+                    ontok:composedOf [ a ontok:ProducedOutcome ;
+                            ontok:hasState [ a ex:RefundIssued ] ] ] ;
             ontok:finds ontok:benefit ] ;
     ontok:hasSubject [ a ontok:Activity ;
             ontok:hasInput [ a ex:RefundRequest ] ;
             ontok:resultsIn [ a ontok:ProducedOutcome ;
                     ontok:hasState [ a ex:RefundIssued ] ] ] ;
-    ontok:relativeTo [ a ontok:Need ;
-            ontok:holder ex:bob ;
-            ontok:requires [ a ex:RefundIssued ] ] .
+    ontok:relativeTo [ a ontok:Purpose ;
+            ontok:composedOf [ a ontok:ProducedOutcome ;
+                    ontok:hasState [ a ex:RefundIssued ] ] ] .
 
