@@ -68,19 +68,6 @@ os:ExplicitlyTyped
         ]
     ) .
 
-# A Rule whose force is required (rfc 3.8, 3.12).
-os:RequiredRule
-    a sh:NodeShape ;
-    sh:class ontok:Rule ;
-    sh:property [ sh:path ontok:hasForce ; sh:hasValue ontok:required ] .
-
-# A Rule whose force is permitted and whose target is an Activity (rfc 3.8).
-os:PermittedActionRule
-    a sh:NodeShape ;
-    sh:class ontok:Rule ;
-    sh:property [ sh:path ontok:hasForce ; sh:hasValue ontok:permitted ] ;
-    sh:property [ sh:path ontok:hasTarget ; sh:class ontok:Activity ] .
-
 # A Decision class used as a value (rfc 2.6, 3.8).
 os:DecisionClass
     a sh:NodeShape ;
@@ -108,7 +95,7 @@ os:UnnamedValueShape
         ontok:Outcome , ontok:Purpose , ontok:Activity , ontok:Rule ,
         ontok:Decision , ontok:Role , ontok:Authority , ontok:Interaction ,
         ontok:Event , ontok:Value ,
-        ontok:State , ontok:Participation , ontok:Need , ontok:Interest ,
+        ontok:State , ontok:Participation , ontok:Grant , ontok:Need , ontok:Interest ,
         ontok:Assessment ;
     sh:nodeKind sh:BlankNode .
 
@@ -160,14 +147,12 @@ os:ActivityShape
     ] ;
     sh:property [
         sh:path ontok:resultsIn ;
-        sh:class ontok:Outcome
-    ] ;
-    # An Activity results in one or more Outcomes. A Process does not state
-    # them: they are the Outcomes of the Purpose it accomplishes.
-    sh:or (
-        [ sh:property [ sh:path ontok:resultsIn ; sh:minCount 1 ] ]
-        [ sh:class ontok:Process ]
-    ) .
+        sh:minCount 1 ;
+        sh:or (
+            [ sh:class ontok:Outcome ]
+            [ sh:class ontok:Purpose ]
+        )
+    ] .
 
 os:ProcessShape
     a sh:NodeShape ;
@@ -177,16 +162,12 @@ os:ProcessShape
         sh:minCount 1 ;
         sh:class ontok:Activity
     ] ;
+    # A Process narrows resultsIn to exactly one Purpose.
     sh:property [
-        sh:path ontok:accomplishes ;
+        sh:path ontok:resultsIn ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:class ontok:Purpose
-    ] ;
-    # Its Outcomes are not stated a second time.
-    sh:property [
-        sh:path ontok:resultsIn ;
-        sh:maxCount 0
     ] .
 
 
@@ -209,20 +190,17 @@ os:RuleShape
         sh:maxCount 1 ;
         sh:node os:ExplicitlyTyped
     ] ;
-    sh:property [
-        sh:path ontok:hasForce ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:in ( ontok:valid ontok:permitted ontok:required ontok:prohibited )
-    ] .
+    # Exactly one of the four forms.
+    sh:xone (
+        [ sh:class ontok:Validity ]
+        [ sh:class ontok:Permission ]
+        [ sh:class ontok:Requirement ]
+        [ sh:class ontok:Prohibition ]
+    ) .
 
 os:ResponsibilityShape
     a sh:NodeShape ;
     sh:targetClass ontok:Responsibility ;
-    sh:property [
-        sh:path ontok:hasForce ;
-        sh:hasValue ontok:required
-    ] ;
     sh:property [
         sh:path ontok:hasTarget ;
         sh:or (
@@ -284,7 +262,7 @@ os:ParticipationShape
 
 
 #################################################################
-# Authority (rfc 3.8)
+# Authority and Grant (rfc 3.8)
 #################################################################
 
 os:AuthorityShape
@@ -303,23 +281,52 @@ os:AuthorityShape
         sh:node os:ExplicitlyTyped
     ] ;
     sh:property [
+        sh:path ontok:grants ;
+        sh:minCount 1 ;
+        sh:class ontok:Grant
+    ] .
+
+os:GrantShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:Grant ;
+    # Exactly one of the three forms.
+    sh:xone (
+        [ sh:class ontok:ActionGrant ]
+        [ sh:class ontok:DecisionGrant ]
+        [ sh:class ontok:ObligationGrant ]
+    ) .
+
+os:ActionGrantShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:ActionGrant ;
+    sh:property [
         sh:path ontok:permitsAction ;
-        sh:node os:PermittedActionRule
-    ] ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class ontok:Permission ;
+        # A Permission whose target is an Activity.
+        sh:node [ sh:property [ sh:path ontok:hasTarget ; sh:class ontok:Activity ] ]
+    ] .
+
+os:DecisionGrantShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:DecisionGrant ;
     sh:property [
         sh:path ontok:empowersDecision ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
         sh:node os:DecisionClass
-    ] ;
+    ] .
+
+os:ObligationGrantShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:ObligationGrant ;
     sh:property [
         sh:path ontok:empowersObligation ;
-        sh:node os:RequiredRule
-    ] ;
-    # An Authority grants at least one thing.
-    sh:or (
-        [ sh:property [ sh:path ontok:permitsAction ; sh:minCount 1 ] ]
-        [ sh:property [ sh:path ontok:empowersDecision ; sh:minCount 1 ] ]
-        [ sh:property [ sh:path ontok:empowersObligation ; sh:minCount 1 ] ]
-    ) .
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class ontok:Requirement
+    ] .
 
 
 #################################################################
@@ -329,8 +336,8 @@ os:AuthorityShape
 os:InteractionShape
     a sh:NodeShape ;
     sh:targetClass ontok:Interaction ;
-    # At least one of the three forms.
-    sh:or (
+    # Exactly one of the three forms.
+    sh:xone (
         [ sh:class ontok:Communication ]
         [ sh:class ontok:ResponsibilityTransfer ]
         [ sh:class ontok:Coordination ]
@@ -472,98 +479,123 @@ os:InterestShape
 
 #################################################################
 # The eight dimensions as subclasses of Value (rfc 3.12)
-# Every Assessment of a dimension's Value is on that dimension.
+# Every Assessment of a dimension's Value has that dimension's form.
 #################################################################
 
 os:EconomicShape
     a sh:NodeShape ;
     sh:targetClass ontok:Economic ;
-    sh:property [ sh:path ( ontok:hasAssessment ontok:onDimension ) ; sh:in ( ontok:Economic ) ] .
+    sh:property [ sh:path ontok:hasAssessment ; sh:class ontok:EconomicAssessment ] .
 
 os:TimeShape
     a sh:NodeShape ;
     sh:targetClass ontok:Time ;
-    sh:property [ sh:path ( ontok:hasAssessment ontok:onDimension ) ; sh:in ( ontok:Time ) ] .
+    sh:property [ sh:path ontok:hasAssessment ; sh:class ontok:TimeAssessment ] .
 
 os:QualityShape
     a sh:NodeShape ;
     sh:targetClass ontok:Quality ;
-    sh:property [ sh:path ( ontok:hasAssessment ontok:onDimension ) ; sh:in ( ontok:Quality ) ] .
+    sh:property [ sh:path ontok:hasAssessment ; sh:class ontok:QualityAssessment ] .
 
 os:RiskShape
     a sh:NodeShape ;
     sh:targetClass ontok:Risk ;
-    sh:property [ sh:path ( ontok:hasAssessment ontok:onDimension ) ; sh:in ( ontok:Risk ) ] .
+    sh:property [ sh:path ontok:hasAssessment ; sh:class ontok:RiskAssessment ] .
 
 os:CapabilityShape
     a sh:NodeShape ;
     sh:targetClass ontok:Capability ;
-    sh:property [ sh:path ( ontok:hasAssessment ontok:onDimension ) ; sh:in ( ontok:Capability ) ] .
+    sh:property [ sh:path ontok:hasAssessment ; sh:class ontok:CapabilityAssessment ] .
 
 os:HumanWelfareShape
     a sh:NodeShape ;
     sh:targetClass ontok:HumanWelfare ;
-    sh:property [ sh:path ( ontok:hasAssessment ontok:onDimension ) ; sh:in ( ontok:HumanWelfare ) ] .
+    sh:property [ sh:path ontok:hasAssessment ; sh:class ontok:HumanWelfareAssessment ] .
 
 os:RelationshipsShape
     a sh:NodeShape ;
     sh:targetClass ontok:Relationships ;
-    sh:property [ sh:path ( ontok:hasAssessment ontok:onDimension ) ; sh:in ( ontok:Relationships ) ] .
+    sh:property [ sh:path ontok:hasAssessment ; sh:class ontok:RelationshipsAssessment ] .
 
 os:ResourcesShape
     a sh:NodeShape ;
     sh:targetClass ontok:Resources ;
-    sh:property [ sh:path ( ontok:hasAssessment ontok:onDimension ) ; sh:in ( ontok:Resources ) ] .
+    sh:property [ sh:path ontok:hasAssessment ; sh:class ontok:ResourcesAssessment ] .
 
 
 #################################################################
-# Assessment (rfc 3.11, 3.12)
+# Assessment and its forms (rfc 3.11, 3.12)
 #################################################################
 
 os:AssessmentShape
     a sh:NodeShape ;
     sh:targetClass ontok:Assessment ;
     sh:property [
-        sh:path ontok:onDimension ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:in (
-            ontok:Economic ontok:Time ontok:Quality ontok:Risk
-            ontok:Capability ontok:HumanWelfare ontok:Relationships ontok:Resources
-        )
-    ] ;
-    sh:property [
         sh:path ontok:finds ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:in ( ontok:benefit ontok:harm ontok:noChange )
     ] ;
-    sh:property [
-        sh:path ontok:onFacet ;
-        sh:maxCount 1
-    ] ;
-    sh:property [
-        sh:path ontok:concerns ;
-        sh:maxCount 1
-    ] ;
-    # The facet and what the Assessment concerns depend on its dimension.
-    sh:or (
-        os:EconomicAssessment
-        os:TimeAssessment
-        os:QualityAssessment
-        os:RiskAssessment
-        os:CapabilityAssessment
-        os:HumanWelfareAssessment
-        os:RelationshipsAssessment
-        os:ResourcesAssessment
+    # Exactly one of the eight forms.
+    sh:xone (
+        [ sh:class ontok:EconomicAssessment ]
+        [ sh:class ontok:TimeAssessment ]
+        [ sh:class ontok:QualityAssessment ]
+        [ sh:class ontok:RiskAssessment ]
+        [ sh:class ontok:CapabilityAssessment ]
+        [ sh:class ontok:HumanWelfareAssessment ]
+        [ sh:class ontok:RelationshipsAssessment ]
+        [ sh:class ontok:ResourcesAssessment ]
     ) .
 
-# What an Assessment concerns is stated on the Assessment, unless it is
-# already the subject or the basis of the enclosing Value (rfc 3.11).
-
-os:ConcernsPurpose
+os:QualityAssessmentShape
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:concerns ; sh:class ontok:Purpose ] ;
+    sh:targetClass ontok:QualityAssessment ;
+    # Exactly one of its own forms.
+    sh:xone (
+        [ sh:class ontok:FitnessAssessment ]
+        [ sh:class ontok:CorrectnessAssessment ]
+        [ sh:class ontok:ReliabilityAssessment ]
+    ) .
+
+os:HumanWelfareAssessmentShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:HumanWelfareAssessment ;
+    # Exactly one of its own forms.
+    sh:xone (
+        [ sh:class ontok:SatisfactionAssessment ]
+        [ sh:class ontok:WellbeingAssessment ]
+        [ sh:class ontok:SafetyAssessment ]
+        [ sh:class ontok:FulfillmentAssessment ]
+    ) .
+
+os:RelationshipsAssessmentShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:RelationshipsAssessment ;
+    # Exactly one of its own forms.
+    sh:xone (
+        [ sh:class ontok:TrustAssessment ]
+        [ sh:class ontok:LoyaltyAssessment ]
+        [ sh:class ontok:ReputationAssessment ]
+        [ sh:class ontok:StrengthAssessment ]
+    ) .
+
+os:ResourcesAssessmentShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:ResourcesAssessment ;
+    # Exactly one of its own forms.
+    sh:xone (
+        [ sh:class ontok:AvailabilityAssessment ]
+        [ sh:class ontok:PreservationAssessment ]
+    ) .
+
+# What a form concerns is stated on the Assessment, unless it is already the
+# subject or the basis of the enclosing Value (rfc 3.11). These three shapes
+# state that exception. A Requirement, an Outcome, or an Activity can be the
+# subject of a Value. A Purpose can be its subject or its basis.
+
+os:PurposeStatedOrEnclosing
+    a sh:NodeShape ;
     sh:or (
         [ sh:property [ sh:path ontok:concerns ; sh:minCount 1 ] ]
         [ sh:property [
@@ -578,21 +610,19 @@ os:ConcernsPurpose
         ] ]
     ) .
 
-os:ConcernsRequiredRule
+os:RequirementStatedOrEnclosing
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:concerns ; sh:node os:RequiredRule ] ;
     sh:or (
         [ sh:property [ sh:path ontok:concerns ; sh:minCount 1 ] ]
         [ sh:property [
             sh:path ( [ sh:inversePath ontok:hasAssessment ] ontok:hasSubject ) ;
-            sh:qualifiedValueShape os:RequiredRule ;
+            sh:qualifiedValueShape [ sh:class ontok:Requirement ] ;
             sh:qualifiedMinCount 1
         ] ]
     ) .
 
-os:ConcernsOutcome
+os:OutcomeStatedOrEnclosing
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:concerns ; sh:class ontok:Outcome ] ;
     sh:or (
         [ sh:property [ sh:path ontok:concerns ; sh:minCount 1 ] ]
         [ sh:property [
@@ -602,9 +632,8 @@ os:ConcernsOutcome
         ] ]
     ) .
 
-os:ConcernsActivity
+os:ActivityStatedOrEnclosing
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:concerns ; sh:class ontok:Activity ] ;
     sh:or (
         [ sh:property [ sh:path ontok:concerns ; sh:minCount 1 ] ]
         [ sh:property [
@@ -614,100 +643,121 @@ os:ConcernsActivity
         ] ]
     ) .
 
-os:ConcernsNothing
+# Forms that concern an Ontok class.
+
+os:FitnessAssessmentShape
     a sh:NodeShape ;
+    sh:targetClass ontok:FitnessAssessment ;
+    sh:property [
+        sh:path ontok:concerns ;
+        sh:maxCount 1 ;
+        sh:class ontok:Purpose
+    ] ;
+    sh:node os:PurposeStatedOrEnclosing .
+
+os:CorrectnessAssessmentShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:CorrectnessAssessment ;
+    sh:property [
+        sh:path ontok:concerns ;
+        sh:maxCount 1 ;
+        sh:class ontok:Requirement
+    ] ;
+    sh:node os:RequirementStatedOrEnclosing .
+
+os:ReliabilityAssessmentShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:ReliabilityAssessment ;
+    sh:property [
+        sh:path ontok:concerns ;
+        sh:maxCount 1 ;
+        sh:class ontok:Outcome
+    ] ;
+    sh:node os:OutcomeStatedOrEnclosing .
+
+os:RiskAssessmentShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:RiskAssessment ;
+    sh:property [
+        sh:path ontok:concerns ;
+        sh:maxCount 1 ;
+        sh:class ontok:Outcome
+    ] ;
+    sh:node os:OutcomeStatedOrEnclosing .
+
+os:CapabilityAssessmentShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:CapabilityAssessment ;
+    sh:property [
+        sh:path ontok:concerns ;
+        sh:maxCount 1 ;
+        sh:class ontok:Activity
+    ] ;
+    sh:node os:ActivityStatedOrEnclosing .
+
+os:FulfillmentAssessmentShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:FulfillmentAssessment ;
+    sh:property [
+        sh:path ontok:concerns ;
+        sh:maxCount 1 ;
+        sh:class ontok:Purpose
+    ] ;
+    sh:node os:PurposeStatedOrEnclosing .
+
+# Forms that concern nothing in Ontok.
+
+os:EconomicAssessmentShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:EconomicAssessment ;
     sh:property [ sh:path ontok:concerns ; sh:maxCount 0 ] .
 
-os:NoFacet
+os:TimeAssessmentShape
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:onFacet ; sh:maxCount 0 ] .
+    sh:targetClass ontok:TimeAssessment ;
+    sh:property [ sh:path ontok:concerns ; sh:maxCount 0 ] .
 
-# Economic and Time: no facets, concern nothing in Ontok.
-
-os:EconomicAssessment
+os:SatisfactionAssessmentShape
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:onDimension ; sh:hasValue ontok:Economic ] ;
-    sh:node os:NoFacet , os:ConcernsNothing .
+    sh:targetClass ontok:SatisfactionAssessment ;
+    sh:property [ sh:path ontok:concerns ; sh:maxCount 0 ] .
 
-os:TimeAssessment
+os:WellbeingAssessmentShape
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:onDimension ; sh:hasValue ontok:Time ] ;
-    sh:node os:NoFacet , os:ConcernsNothing .
+    sh:targetClass ontok:WellbeingAssessment ;
+    sh:property [ sh:path ontok:concerns ; sh:maxCount 0 ] .
 
-# Quality: fitness concerns a Purpose, correctness a Rule whose force is
-# required, reliability an Outcome that is expected.
-
-os:QualityAssessment
+os:SafetyAssessmentShape
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:onDimension ; sh:hasValue ontok:Quality ] ;
-    sh:property [ sh:path ontok:onFacet ; sh:minCount 1 ] ;
-    sh:or (
-        [
-            sh:property [ sh:path ontok:onFacet ; sh:hasValue ontok:fitness ] ;
-            sh:node os:ConcernsPurpose
-        ]
-        [
-            sh:property [ sh:path ontok:onFacet ; sh:hasValue ontok:correctness ] ;
-            sh:node os:ConcernsRequiredRule
-        ]
-        [
-            sh:property [ sh:path ontok:onFacet ; sh:hasValue ontok:reliability ] ;
-            sh:node os:ConcernsOutcome
-        ]
-    ) .
+    sh:targetClass ontok:SafetyAssessment ;
+    sh:property [ sh:path ontok:concerns ; sh:maxCount 0 ] .
 
-# Risk: no facets, concerns the adverse Outcome.
-
-os:RiskAssessment
+os:TrustAssessmentShape
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:onDimension ; sh:hasValue ontok:Risk ] ;
-    sh:node os:NoFacet , os:ConcernsOutcome .
+    sh:targetClass ontok:TrustAssessment ;
+    sh:property [ sh:path ontok:concerns ; sh:maxCount 0 ] .
 
-# Capability: no facets, concerns the Activity to be accomplished.
-
-os:CapabilityAssessment
+os:LoyaltyAssessmentShape
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:onDimension ; sh:hasValue ontok:Capability ] ;
-    sh:node os:NoFacet , os:ConcernsActivity .
+    sh:targetClass ontok:LoyaltyAssessment ;
+    sh:property [ sh:path ontok:concerns ; sh:maxCount 0 ] .
 
-# Human Welfare: fulfillment concerns a Purpose, the other facets nothing.
-
-os:HumanWelfareAssessment
+os:ReputationAssessmentShape
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:onDimension ; sh:hasValue ontok:HumanWelfare ] ;
-    sh:property [ sh:path ontok:onFacet ; sh:minCount 1 ] ;
-    sh:or (
-        [
-            sh:property [ sh:path ontok:onFacet ; sh:hasValue ontok:fulfillment ] ;
-            sh:node os:ConcernsPurpose
-        ]
-        [
-            sh:property [
-                sh:path ontok:onFacet ;
-                sh:in ( ontok:satisfaction ontok:wellbeing ontok:safety )
-            ] ;
-            sh:node os:ConcernsNothing
-        ]
-    ) .
+    sh:targetClass ontok:ReputationAssessment ;
+    sh:property [ sh:path ontok:concerns ; sh:maxCount 0 ] .
 
-# Relationships and Resources: facets, concern nothing in Ontok.
-
-os:RelationshipsAssessment
+os:StrengthAssessmentShape
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:onDimension ; sh:hasValue ontok:Relationships ] ;
-    sh:property [
-        sh:path ontok:onFacet ;
-        sh:minCount 1 ;
-        sh:in ( ontok:trust ontok:loyalty ontok:reputation ontok:strength )
-    ] ;
-    sh:node os:ConcernsNothing .
+    sh:targetClass ontok:StrengthAssessment ;
+    sh:property [ sh:path ontok:concerns ; sh:maxCount 0 ] .
 
-os:ResourcesAssessment
+os:AvailabilityAssessmentShape
     a sh:NodeShape ;
-    sh:property [ sh:path ontok:onDimension ; sh:hasValue ontok:Resources ] ;
-    sh:property [
-        sh:path ontok:onFacet ;
-        sh:minCount 1 ;
-        sh:in ( ontok:availability ontok:preservation )
-    ] ;
-    sh:node os:ConcernsNothing .
+    sh:targetClass ontok:AvailabilityAssessment ;
+    sh:property [ sh:path ontok:concerns ; sh:maxCount 0 ] .
+
+os:PreservationAssessmentShape
+    a sh:NodeShape ;
+    sh:targetClass ontok:PreservationAssessment ;
+    sh:property [ sh:path ontok:concerns ; sh:maxCount 0 ] .

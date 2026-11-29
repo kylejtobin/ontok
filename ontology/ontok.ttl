@@ -130,7 +130,7 @@ ontok:Resources
 
 
 #################################################################
-# Constituent classes (rfc 3.1, 3.7, 3.9, 3.11, 5)
+# Constituent classes (rfc 3.1, 3.5, 3.7, 3.8, 3.9, 3.11, 3.12, 5)
 #################################################################
 
 ontok:State
@@ -150,11 +150,35 @@ ontok:MaintainedOutcome
     rdfs:label "Maintained Outcome" ;
     skos:definition "An Outcome whose state is kept holding." .
 
-ontok:Responsibility
+ontok:Validity
     a owl:Class ;
     rdfs:subClassOf ontok:Rule ;
+    rdfs:label "Validity" ;
+    skos:definition "A Rule that says its target is valid." .
+
+ontok:Permission
+    a owl:Class ;
+    rdfs:subClassOf ontok:Rule ;
+    rdfs:label "Permission" ;
+    skos:definition "A Rule that says its target is permitted." .
+
+ontok:Requirement
+    a owl:Class ;
+    rdfs:subClassOf ontok:Rule ;
+    rdfs:label "Requirement" ;
+    skos:definition "A Rule that says its target is required." .
+
+ontok:Prohibition
+    a owl:Class ;
+    rdfs:subClassOf ontok:Rule ;
+    rdfs:label "Prohibition" ;
+    skos:definition "A Rule that says its target is prohibited." .
+
+ontok:Responsibility
+    a owl:Class ;
+    rdfs:subClassOf ontok:Requirement ;
     rdfs:label "Responsibility" ;
-    skos:definition "A Rule whose force is required and whose target is an Activity or an Outcome." .
+    skos:definition "A Requirement whose target is an Activity or an Outcome." .
 
 ontok:Participation
     a owl:Class ;
@@ -179,6 +203,29 @@ ontok:Coordination
     rdfs:label "Coordination" ;
     skos:definition "An Interaction that coordinates work." .
 
+ontok:Grant
+    a owl:Class ;
+    rdfs:label "Grant" ;
+    skos:definition "One thing an Authority permits or empowers." .
+
+ontok:ActionGrant
+    a owl:Class ;
+    rdfs:subClassOf ontok:Grant ;
+    rdfs:label "Action Grant" ;
+    skos:definition "A Grant of permission to perform an Activity." .
+
+ontok:DecisionGrant
+    a owl:Class ;
+    rdfs:subClassOf ontok:Grant ;
+    rdfs:label "Decision Grant" ;
+    skos:definition "A Grant of power to make Decisions." .
+
+ontok:ObligationGrant
+    a owl:Class ;
+    rdfs:subClassOf ontok:Grant ;
+    rdfs:label "Obligation Grant" ;
+    skos:definition "A Grant of power to create an obligation." .
+
 ontok:Need
     a owl:Class ;
     rdfs:label "Need" ;
@@ -194,6 +241,132 @@ ontok:Assessment
     rdfs:label "Assessment" ;
     skos:definition "One finding on one dimension." .
 
+ontok:EconomicAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:Assessment ;
+    rdfs:label "Economic Assessment" ;
+    skos:definition "An Assessment on the Economic dimension." .
+
+ontok:TimeAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:Assessment ;
+    rdfs:label "Time Assessment" ;
+    skos:definition "An Assessment on the Time dimension." .
+
+ontok:QualityAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:Assessment ;
+    rdfs:label "Quality Assessment" ;
+    skos:definition "An Assessment on the Quality dimension." .
+
+ontok:FitnessAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:QualityAssessment ;
+    rdfs:label "Fitness Assessment" ;
+    skos:definition "An Assessment of fitness for purpose." .
+
+ontok:CorrectnessAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:QualityAssessment ;
+    rdfs:label "Correctness Assessment" ;
+    skos:definition "An Assessment of correctness." .
+
+ontok:ReliabilityAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:QualityAssessment ;
+    rdfs:label "Reliability Assessment" ;
+    skos:definition "An Assessment of reliability." .
+
+ontok:RiskAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:Assessment ;
+    rdfs:label "Risk Assessment" ;
+    skos:definition "An Assessment on the Risk dimension." .
+
+ontok:CapabilityAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:Assessment ;
+    rdfs:label "Capability Assessment" ;
+    skos:definition "An Assessment on the Capability dimension." .
+
+ontok:HumanWelfareAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:Assessment ;
+    rdfs:label "Human Welfare Assessment" ;
+    skos:definition "An Assessment on the Human Welfare dimension." .
+
+ontok:SatisfactionAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:HumanWelfareAssessment ;
+    rdfs:label "Satisfaction Assessment" ;
+    skos:definition "An Assessment of satisfaction." .
+
+ontok:WellbeingAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:HumanWelfareAssessment ;
+    rdfs:label "Wellbeing Assessment" ;
+    skos:definition "An Assessment of wellbeing." .
+
+ontok:SafetyAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:HumanWelfareAssessment ;
+    rdfs:label "Safety Assessment" ;
+    skos:definition "An Assessment of safety." .
+
+ontok:FulfillmentAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:HumanWelfareAssessment ;
+    rdfs:label "Fulfillment Assessment" ;
+    skos:definition "An Assessment of fulfillment." .
+
+ontok:RelationshipsAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:Assessment ;
+    rdfs:label "Relationships Assessment" ;
+    skos:definition "An Assessment on the Relationships dimension." .
+
+ontok:TrustAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:RelationshipsAssessment ;
+    rdfs:label "Trust Assessment" ;
+    skos:definition "An Assessment of trust." .
+
+ontok:LoyaltyAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:RelationshipsAssessment ;
+    rdfs:label "Loyalty Assessment" ;
+    skos:definition "An Assessment of loyalty." .
+
+ontok:ReputationAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:RelationshipsAssessment ;
+    rdfs:label "Reputation Assessment" ;
+    skos:definition "An Assessment of reputation." .
+
+ontok:StrengthAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:RelationshipsAssessment ;
+    rdfs:label "Strength Assessment" ;
+    skos:definition "An Assessment of the strength of a relationship." .
+
+ontok:ResourcesAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:Assessment ;
+    rdfs:label "Resources Assessment" ;
+    skos:definition "An Assessment on the Resources dimension." .
+
+ontok:AvailabilityAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:ResourcesAssessment ;
+    rdfs:label "Availability Assessment" ;
+    skos:definition "An Assessment of availability." .
+
+ontok:PreservationAssessment
+    a owl:Class ;
+    rdfs:subClassOf ontok:ResourcesAssessment ;
+    rdfs:label "Preservation Assessment" ;
+    skos:definition "An Assessment of preservation." .
+
 
 #################################################################
 # Extension class (rfc 5.1)
@@ -206,27 +379,13 @@ ontok:Entity
 
 
 #################################################################
-# Fixed values (rfc 1.7, 3.5, 3.11, 3.12)
+# Fixed values (rfc 1.7, 3.11)
 #################################################################
-
-ontok:Force
-    a owl:Class ;
-    rdfs:label "Force" ;
-    skos:definition "What a Rule says about its target." ;
-    owl:equivalentClass [
-        a owl:Class ;
-        owl:oneOf ( ontok:valid ontok:permitted ontok:required ontok:prohibited )
-    ] .
-
-ontok:valid      a owl:NamedIndividual , ontok:Force ; rdfs:label "valid" .
-ontok:permitted  a owl:NamedIndividual , ontok:Force ; rdfs:label "permitted" .
-ontok:required   a owl:NamedIndividual , ontok:Force ; rdfs:label "required" .
-ontok:prohibited a owl:NamedIndividual , ontok:Force ; rdfs:label "prohibited" .
 
 ontok:Finding
     a owl:Class ;
     rdfs:label "Finding" ;
-    skos:definition "What an Assessment finds relative to the basis of its Value." ;
+    skos:definition "What an Assessment can find relative to the basis of its Value: benefit, harm, or no change." ;
     owl:equivalentClass [
         a owl:Class ;
         owl:oneOf ( ontok:benefit ontok:harm ontok:noChange )
@@ -235,34 +394,6 @@ ontok:Finding
 ontok:benefit  a owl:NamedIndividual , ontok:Finding ; rdfs:label "benefit" .
 ontok:harm     a owl:NamedIndividual , ontok:Finding ; rdfs:label "harm" .
 ontok:noChange a owl:NamedIndividual , ontok:Finding ; rdfs:label "no change" .
-
-ontok:Facet
-    a owl:Class ;
-    rdfs:label "Facet" ;
-    skos:definition "One of the distinct things a dimension's definition names to assess." ;
-    owl:equivalentClass [
-        a owl:Class ;
-        owl:oneOf (
-            ontok:fitness ontok:correctness ontok:reliability
-            ontok:satisfaction ontok:wellbeing ontok:safety ontok:fulfillment
-            ontok:trust ontok:loyalty ontok:reputation ontok:strength
-            ontok:availability ontok:preservation
-        )
-    ] .
-
-ontok:fitness      a owl:NamedIndividual , ontok:Facet ; rdfs:label "fitness" .
-ontok:correctness  a owl:NamedIndividual , ontok:Facet ; rdfs:label "correctness" .
-ontok:reliability  a owl:NamedIndividual , ontok:Facet ; rdfs:label "reliability" .
-ontok:satisfaction a owl:NamedIndividual , ontok:Facet ; rdfs:label "satisfaction" .
-ontok:wellbeing    a owl:NamedIndividual , ontok:Facet ; rdfs:label "wellbeing" .
-ontok:safety       a owl:NamedIndividual , ontok:Facet ; rdfs:label "safety" .
-ontok:fulfillment  a owl:NamedIndividual , ontok:Facet ; rdfs:label "fulfillment" .
-ontok:trust        a owl:NamedIndividual , ontok:Facet ; rdfs:label "trust" .
-ontok:loyalty      a owl:NamedIndividual , ontok:Facet ; rdfs:label "loyalty" .
-ontok:reputation   a owl:NamedIndividual , ontok:Facet ; rdfs:label "reputation" .
-ontok:strength     a owl:NamedIndividual , ontok:Facet ; rdfs:label "strength" .
-ontok:availability a owl:NamedIndividual , ontok:Facet ; rdfs:label "availability" .
-ontok:preservation a owl:NamedIndividual , ontok:Facet ; rdfs:label "preservation" .
 
 
 #################################################################
@@ -300,10 +431,10 @@ ontok:resultsIn
     a owl:ObjectProperty ;
     rdfs:label "resultsIn" ;
     rdfs:domain ontok:Activity ;
-    rdfs:range ontok:Outcome ;
-    # The Outcomes a Process results in are the Outcomes of the Purpose it
-    # accomplishes (rfc 3.4). They are inferred, not stated.
-    owl:propertyChainAxiom ( ontok:accomplishes ontok:composedOf ) .
+    rdfs:range [
+        a owl:Class ;
+        owl:unionOf ( ontok:Outcome ontok:Purpose )
+    ] .
 
 # Process (rfc 3.4)
 
@@ -312,12 +443,6 @@ ontok:composes
     rdfs:label "composes" ;
     rdfs:domain ontok:Process ;
     rdfs:range ontok:Activity .
-
-ontok:accomplishes
-    a owl:ObjectProperty ;
-    rdfs:label "accomplishes" ;
-    rdfs:domain ontok:Process ;
-    rdfs:range ontok:Purpose .
 
 # Rule (rfc 3.5)
 
@@ -330,12 +455,6 @@ ontok:hasTarget
     a rdf:Property ;
     rdfs:label "hasTarget" ;
     rdfs:domain ontok:Rule .
-
-ontok:hasForce
-    a owl:ObjectProperty ;
-    rdfs:label "hasForce" ;
-    rdfs:domain ontok:Rule ;
-    rdfs:range ontok:Force .
 
 # Decision (rfc 3.6)
 
@@ -371,7 +490,7 @@ ontok:inRole
     rdfs:domain ontok:Participation ;
     rdfs:range ontok:Role .
 
-# Authority (rfc 3.8)
+# Authority and Grant (rfc 3.8)
 
 ontok:heldBy
     a owl:ObjectProperty ;
@@ -384,24 +503,30 @@ ontok:establishedBy
     rdfs:label "establishedBy" ;
     rdfs:domain ontok:Authority .
 
+ontok:grants
+    a owl:ObjectProperty ;
+    rdfs:label "grants" ;
+    rdfs:domain ontok:Authority ;
+    rdfs:range ontok:Grant .
+
 ontok:permitsAction
     a owl:ObjectProperty ;
     rdfs:label "permitsAction" ;
-    rdfs:domain ontok:Authority ;
-    rdfs:range ontok:Rule .
+    rdfs:domain ontok:ActionGrant ;
+    rdfs:range ontok:Permission .
 
 # Filled by a Decision class used as a value (rfc 2.6), so it has no range
 # of instances. The shapes require the value to be a subclass of Decision.
 ontok:empowersDecision
     a owl:ObjectProperty ;
     rdfs:label "empowersDecision" ;
-    rdfs:domain ontok:Authority .
+    rdfs:domain ontok:DecisionGrant .
 
 ontok:empowersObligation
     a owl:ObjectProperty ;
     rdfs:label "empowersObligation" ;
-    rdfs:domain ontok:Authority ;
-    rdfs:range ontok:Rule .
+    rdfs:domain ontok:ObligationGrant ;
+    rdfs:range ontok:Requirement .
 
 # Interaction (rfc 3.9)
 
@@ -459,7 +584,7 @@ ontok:asserts
     rdfs:label "asserts" ;
     rdfs:domain ontok:Event .
 
-# Value, Need, Interest, Assessment (rfc 3.11)
+# Value, Need, Interest, Assessment (rfc 3.11, 3.12)
 
 ontok:hasSubject
     a rdf:Property ;
@@ -501,29 +626,23 @@ ontok:concern
     rdfs:label "concern" ;
     rdfs:domain ontok:Interest .
 
-# Filled by one of the eight dimension classes used as a value (rfc 2.6).
-ontok:onDimension
-    a owl:ObjectProperty ;
-    rdfs:label "onDimension" ;
-    rdfs:domain ontok:Assessment .
-
 ontok:finds
     a owl:ObjectProperty ;
     rdfs:label "finds" ;
     rdfs:domain ontok:Assessment ;
     rdfs:range ontok:Finding .
 
-ontok:onFacet
-    a owl:ObjectProperty ;
-    rdfs:label "onFacet" ;
-    rdfs:domain ontok:Assessment ;
-    rdfs:range ontok:Facet .
-
 ontok:concerns
     a owl:ObjectProperty ;
     rdfs:label "concerns" ;
-    rdfs:domain ontok:Assessment ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf (
+            ontok:FitnessAssessment ontok:CorrectnessAssessment ontok:ReliabilityAssessment
+            ontok:RiskAssessment ontok:CapabilityAssessment ontok:FulfillmentAssessment
+        )
+    ] ;
     rdfs:range [
         a owl:Class ;
-        owl:unionOf ( ontok:Purpose ontok:Outcome ontok:Activity ontok:Rule )
+        owl:unionOf ( ontok:Purpose ontok:Outcome ontok:Activity ontok:Requirement )
     ] .

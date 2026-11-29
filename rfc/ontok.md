@@ -20,7 +20,7 @@ Ontok is the foundation for an event-sourced, semantically typed, declarative op
 
 - Event is the only class that asserts that something occurred. Every other class describes work without claiming that anything has happened.
 - No class other than Event is tied to a moment. What has happened is the record of Events.
-- Every class an organization defines is a subclass of an Ontok class, so it keeps that class's meaning.
+- Every declaration an organization makes about its work is a subclass of an Ontok class, so it keeps that class's meaning.
 
 ### 1.4 Boundary
 
@@ -54,7 +54,7 @@ Something belongs in Ontok only if it helps state, once, what the work is: what 
 | Declaration | A class an organization defines by narrowing an Ontok class. |
 | Instance | One value built from a class. |
 | Case | One admissible instance of a declared class: all of its parts, stated together. |
-| Fixed value | One of a closed set of named values that Ontok defines, such as the four forces of a Rule. |
+| Fixed value | One of a closed set of named values that Ontok defines, such as the three findings of an Assessment. |
 | Domain type | A type the organization supplies. Ontok does not define it. |
 | Entity | A domain type whose instances have identity: a person, a program, a team, a customer, an account. |
 
@@ -86,14 +86,18 @@ Value
 └── Resources
 ```
 
+Clause 3 also defines constituent classes and forms. They are classes, and they are not among the nineteen.
+
 ### 2.2 The rule for the hierarchy
 
 A class is a subclass of another only if every instance of it can be used wherever the parent is expected, with every property of the parent keeping its meaning. This is the same rule as narrowing (Clause 6). The hierarchy inside Ontok and an organization's extension of it are one mechanism.
 
-Two relationships pass the rule:
+Among the nineteen defined classes, two relationships pass the rule:
 
 - A Process is an Activity. Work decomposes into work, so a Process must be usable wherever an Activity is: inside another Process, as the target of a Responsibility, as the work a Coordination coordinates.
 - Each of the eight dimensions is a Value. It has every property a Value has and restricts one of them.
+
+Every form in Clause 3 passes the same rule: a form can be used wherever its parent is expected.
 
 ### 2.3 Relationships that are not subclassing
 
@@ -105,7 +109,7 @@ Each of the following was tested against the rule and fails it. They are relatio
 | Role and Rule | A Role is a set of Rules. A set is not one of its members. |
 | Authority and Rule | An Authority has a holder and a basis, which a Rule does not, and it can grant a power to decide, which is not a Rule. |
 | Decision and Activity | An Activity produces its Outcome. A Decision selects one. Deciding to issue a refund does not issue it. |
-| Interaction and Activity | An Activity is work that results in Outcomes and names no participants. An Interaction is an exchange between participants and declares no result. |
+| Interaction and Activity | An Activity is work that has results and names no participants. An Interaction is an exchange between participants and declares no result. |
 | Event and every other class | Event asserts that something occurred. No other class does. |
 
 ### 2.4 No grouping classes
@@ -120,15 +124,15 @@ The structure among the ten root classes is the set of properties that connect t
 | --- | --- | --- |
 | Outcome | none | |
 | Purpose | Outcome | is composed of Outcomes |
-| Activity | Outcome | results in Outcomes |
-| Process | Activity, Purpose | composes Activities and accomplishes a Purpose |
+| Activity | Outcome, Purpose | results in Outcomes or a Purpose |
+| Process | Activity, Purpose | composes Activities and results in exactly one Purpose |
 | Rule | none | |
 | Decision | Rule, Outcome | applies one Rule and selects one Outcome |
-| Role | Rule, Activity, Outcome | is made of Responsibilities, each a Rule that requires an Activity or an Outcome |
+| Role | Rule, Activity, Outcome | is made of Responsibilities, each a Requirement on an Activity or an Outcome |
 | Authority | Rule, Activity, Decision | grants permission to act, power to decide, or power to create an obligation |
-| Interaction | Role, Activity | transfers a Responsibility or coordinates an Activity |
+| Interaction | Rule, Activity | transfers a Responsibility, which is a Requirement, or coordinates an Activity |
 | Event | none | asserts an occurrence of any class |
-| Value | Purpose, Outcome, Activity, Rule | is worth relative to a Purpose, and its Assessments can concern a Purpose, an Outcome, an Activity, or a Rule |
+| Value | Purpose, Outcome, Activity, Rule | is worth relative to a Purpose, and its Assessments can concern a Purpose, an Outcome, an Activity, or a Requirement |
 
 ### 2.6 Declarations, instances, and identity
 
@@ -144,10 +148,7 @@ The structure among the ten root classes is the set of properties that connect t
 - Every entity has a name, because an entity has identity.
 - Every other instance is an unnamed value. Two instances of the same class with the same parts are the same value. An unnamed value appears inside an Event or inside another instance.
 
-**A class can be used as a value.** Where a property refers to a declaration itself, and not to one case of it, the property is filled by the class. Ontok has two such properties:
-
-- `empowersDecision` on Authority (3.8) is filled by a Decision class.
-- `onDimension` on Assessment (3.11) is filled by one of the eight dimension classes.
+**A class can be used as a value.** Where a property refers to a declaration itself, and not to one case of it, the property is filled by the class. Ontok has one such property: `empowersDecision` on DecisionGrant (3.8) is filled by a Decision class.
 
 ## 3. The classes
 
@@ -161,10 +162,10 @@ Each class is stated once, here. Every property is stated for an instance (2.6).
 | --- | --- | --- |
 | hasState | State | exactly one |
 
-- **State** is a constituent class: the condition that an Outcome concerns. Its content is a domain type. Ontok has no universal vocabulary of states.
+- **State** is a constituent class: the condition that an Outcome concerns. An organization declares its own states as subclasses of State. Ontok has no universal vocabulary of states.
 - Every Outcome has exactly one of two forms, each a subclass of Outcome:
-  - **ProducedOutcome.** The state is brought about.
-  - **MaintainedOutcome.** The state is kept holding.
+  - **ProducedOutcome.** An Outcome whose state is brought about.
+  - **MaintainedOutcome.** An Outcome whose state is kept holding.
 - An Outcome does not say whether it is intended or has occurred. A Purpose intends it. An Event asserts it. Both use the same Outcome, which is what allows a result to be compared with a purpose.
 
 ### 3.2 Purpose
@@ -186,9 +187,9 @@ Each class is stated once, here. Every property is stated for an instance (2.6).
 | Property | Filled by | How many |
 | --- | --- | --- |
 | hasInput | An instance of any Ontok class, or a domain type | zero or more |
-| resultsIn | Outcome | one or more |
+| resultsIn | Outcome or Purpose | one or more |
 
-- A declared Activity lists its admissible cases. Each case fixes particular inputs together with particular Outcomes (Clause 4, rule 1). An input from one case cannot be paired with an Outcome from another.
+- A declared Activity lists its admissible cases. Each case fixes particular inputs together with particular results (Clause 4, rule 1). An input from one case cannot be paired with a result from another.
 - An instance of an Activity is one case.
 - When an Activity depends on other work, that dependency is expressed structurally. One way is for the Activity to take as an input the Outcome of that work, or an Event asserting it.
 - Defining an Activity does not assert that it was performed.
@@ -202,10 +203,14 @@ Each class is stated once, here. Every property is stated for an instance (2.6).
 | Property | Filled by | How many |
 | --- | --- | --- |
 | composes | Activity | one or more |
-| accomplishes | Purpose | exactly one |
 
-- The Outcomes a Process results in are the Outcomes of the Purpose it accomplishes. They are not stated a second time.
-- A Process has no goal other than the Purpose it accomplishes.
+A Process narrows one property it inherits from Activity:
+
+| Inherited property | Narrowed to | How many |
+| --- | --- | --- |
+| resultsIn | Purpose | exactly one |
+
+- The Purpose a Process results in is the Purpose it accomplishes. A Process has no other goal.
 - A declared Process states its composition (6.2): which Activity classes are required together, and where any one of several Activity classes suffices.
 - An instance of a Process holds one admissible composition.
 - Because a Process is an Activity, a Process can compose Processes.
@@ -219,9 +224,17 @@ Each class is stated once, here. Every property is stated for an instance (2.6).
 | --- | --- | --- |
 | hasContext | A domain type | exactly one |
 | hasTarget | An instance of any Ontok class, or a domain type | exactly one |
-| hasForce | One of the four fixed values: valid, permitted, required, prohibited | exactly one |
 
-- The context is where the Rule applies. The target is what it governs. The force is what it says about the target.
+- The context is where the Rule applies. The target is what it governs.
+
+Every Rule has exactly one of four forms, each a subclass of Rule. The form is what the Rule says about its target.
+
+| Form | Definition |
+| --- | --- |
+| Validity | A Rule that says its target is valid. |
+| Permission | A Rule that says its target is permitted. |
+| Requirement | A Rule that says its target is required. |
+| Prohibition | A Rule that says its target is prohibited. |
 
 ### 3.6 Decision
 
@@ -245,7 +258,7 @@ Each class is stated once, here. Every property is stated for an instance (2.6).
 | --- | --- | --- |
 | hasResponsibility | Responsibility | one or more |
 
-- **Responsibility** is a constituent class and a subclass of Rule. Its force is required, and its target is an Activity or an Outcome. A Responsibility can require an end without prescribing the Activity that achieves it.
+- **Responsibility** is a constituent class and a subclass of Requirement. Its target is an Activity or an Outcome. A Responsibility can require an end without prescribing the Activity that achieves it.
 - A Role does not contain its occupant. A Role can be unoccupied.
 - **Participation** is a constituent class: the association of an occupant with a Role.
 
@@ -262,11 +275,28 @@ Each class is stated once, here. Every property is stated for an instance (2.6).
 | --- | --- | --- |
 | heldBy | Entity | exactly one |
 | establishedBy | An instance of any Ontok class, or a domain type | exactly one |
-| permitsAction | A Rule whose force is permitted and whose target is an Activity | zero or more |
-| empowersDecision | A Decision class (2.6) | zero or more |
-| empowersObligation | A Rule whose force is required, which the holder may create | zero or more |
+| grants | Grant | one or more |
 
-- An Authority grants at least one thing across the last three properties.
+**Grant** is a constituent class: one thing an Authority permits or empowers. Every Grant has exactly one of three forms, each a subclass of Grant.
+
+**ActionGrant.** A Grant of permission to perform an Activity.
+
+| Property | Filled by | How many |
+| --- | --- | --- |
+| permitsAction | A Permission whose target is an Activity | exactly one |
+
+**DecisionGrant.** A Grant of power to make Decisions.
+
+| Property | Filled by | How many |
+| --- | --- | --- |
+| empowersDecision | A Decision class (2.6) | exactly one |
+
+**ObligationGrant.** A Grant of power to create an obligation.
+
+| Property | Filled by | How many |
+| --- | --- | --- |
+| empowersObligation | A Requirement, which the holder may create | exactly one |
+
 - What the holder may decide is the set of cases that the Decision class admits. A power to make Decisions is not a Decision that has been made, so it is filled by the class and never by an instance.
 - A power to create an obligation is not an obligation that exists.
 - Stating an Authority does not assert that the permitted action was taken, the Decision was made, or the obligation was created.
@@ -275,9 +305,9 @@ Each class is stated once, here. Every property is stated for an instance (2.6).
 
 **Definition.** An exchange between participants that communicates information, transfers responsibility, or coordinates work.
 
-Every Interaction has at least one of three forms, each a subclass of Interaction.
+Every Interaction has exactly one of three forms, each a subclass of Interaction.
 
-**Communication**
+**Communication.** An Interaction that communicates information.
 
 | Property | Filled by | How many |
 | --- | --- | --- |
@@ -285,7 +315,7 @@ Every Interaction has at least one of three forms, each a subclass of Interactio
 | recipient | Entity | one or more |
 | content | A domain type | exactly one |
 
-**ResponsibilityTransfer**
+**ResponsibilityTransfer.** An Interaction that transfers responsibility.
 
 | Property | Filled by | How many |
 | --- | --- | --- |
@@ -293,7 +323,7 @@ Every Interaction has at least one of three forms, each a subclass of Interactio
 | destination | Entity | exactly one |
 | transfers | Responsibility | one or more |
 
-**Coordination**
+**Coordination.** An Interaction that coordinates work.
 
 | Property | Filled by | How many |
 | --- | --- | --- |
@@ -301,6 +331,7 @@ Every Interaction has at least one of three forms, each a subclass of Interactio
 | coordinates | Activity | one or more |
 
 - A transferred Responsibility is stated once, not once for the source and again for the destination.
+- An exchange that does more than one of these things is declared as one form that adds what it needs (6.2). A transfer that also carries a message is a ResponsibilityTransfer to which the organization adds a property of its own for the message. Its parties are then stated once.
 - The same entity can fill more than one of these properties.
 - Defining an Interaction does not assert that it took place.
 
@@ -330,7 +361,8 @@ Every Interaction has at least one of three forms, each a subclass of Interactio
 - The subject is what is valued. What it is relative to is its basis.
 - **Need** is a constituent class: a holder and the State the holder requires.
 - **Interest** is a constituent class: a holder and the holder's concern.
-- **Assessment** is a constituent class: one finding on one dimension.
+- **Assessment** is a constituent class: one finding on one dimension. Every Assessment has exactly one form (3.12).
+- **Finding** is the closed set of three fixed values an Assessment can find relative to the basis of its Value: benefit, harm, no change.
 
 | Property of Need | Filled by | How many |
 | --- | --- | --- |
@@ -344,10 +376,8 @@ Every Interaction has at least one of three forms, each a subclass of Interactio
 
 | Property of Assessment | Filled by | How many |
 | --- | --- | --- |
-| onDimension | One of the eight dimension classes (2.6) | exactly one |
-| finds | One of the three fixed values: benefit, harm, no change | exactly one |
-| onFacet | A facet of that dimension, where the dimension has facets (3.12). Each facet is a fixed value. | exactly one where facets exist |
-| concerns | The Ontok class that the dimension or facet refers to (3.12) | exactly one where 3.12 names one |
+| finds | Finding | exactly one |
+| concerns | The Ontok class that the form refers to (3.12) | exactly one on the forms for which 3.12 names one, unless it is already the subject or the basis of the Value |
 
 - Benefit and harm are determined relative to the basis. The direction of a change is not its worth: the same change can benefit one basis and harm another.
 - The subject and the basis are stated once for the Value, however many dimensions are assessed.
@@ -357,25 +387,53 @@ Every Interaction has at least one of three forms, each a subclass of Interactio
 
 ### 3.12 The eight dimensions
 
-Each dimension is a subclass of Value: a Value all of whose Assessments are on that dimension. A Value with Assessments on more than one dimension is a Value and is none of the eight.
-
-Each dimension is stated once. The eight subclasses are themselves the values of `onDimension`; there is no second list of dimension names.
+Each dimension is a subclass of Value: a Value all of whose Assessments have that dimension's form. A Value with Assessments on more than one dimension is a Value and is none of the eight.
 
 Each definition is worded as the benefit on that dimension. An Assessment on the dimension can find benefit, harm, or no change.
 
-| Dimension | Definition | Facets | Concerns |
-| --- | --- | --- | --- |
-| Economic | Money earned, saved, preserved, or made available. | none | nothing in Ontok |
-| Time | Time saved, gained, or made available. | none | nothing in Ontok |
-| Quality | Fitness for purpose, correctness, and reliability. | fitness, correctness, reliability | fitness: a Purpose. correctness: a Rule whose force is required. reliability: an Outcome that is expected. |
-| Risk | Reduced exposure to uncertain adverse outcomes. | none | the adverse Outcome |
-| Capability | Increased ability to accomplish something. | none | the Activity to be accomplished |
-| Human Welfare | Satisfaction, wellbeing, safety, and fulfillment. | satisfaction, wellbeing, safety, fulfillment | fulfillment: a Purpose. The other facets: nothing in Ontok. |
-| Relationships | Trust, loyalty, reputation, and strength of relationships. | trust, loyalty, reputation, strength | nothing in Ontok |
-| Resources | Availability and preservation of scarce assets or materials. | availability, preservation | nothing in Ontok |
+| Dimension | Definition | Form of its Assessments |
+| --- | --- | --- |
+| Economic | Money earned, saved, preserved, or made available. | EconomicAssessment |
+| Time | Time saved, gained, or made available. | TimeAssessment |
+| Quality | Fitness for purpose, correctness, and reliability. | QualityAssessment |
+| Risk | Reduced exposure to uncertain adverse outcomes. | RiskAssessment |
+| Capability | Increased ability to accomplish something. | CapabilityAssessment |
+| Human Welfare | Satisfaction, wellbeing, safety, and fulfillment. | HumanWelfareAssessment |
+| Relationships | Trust, loyalty, reputation, and strength of relationships. | RelationshipsAssessment |
+| Resources | Availability and preservation of scarce assets or materials. | ResourcesAssessment |
 
 - For Relationships, the subject of the Value is the relationship or the related parties.
 - For Resources, the subject of the Value is the scarce asset or material.
+
+**The forms of Assessment**
+
+Every Assessment has exactly one of eight forms, one per dimension, each a subclass of Assessment. Four of the eight name several distinct things to assess. An Assessment of one of those has exactly one of that form's own forms.
+
+| Form | Parent | Definition | Concerns |
+| --- | --- | --- | --- |
+| EconomicAssessment | Assessment | An Assessment on the Economic dimension. | nothing in Ontok |
+| TimeAssessment | Assessment | An Assessment on the Time dimension. | nothing in Ontok |
+| QualityAssessment | Assessment | An Assessment on the Quality dimension. | stated by its forms |
+| FitnessAssessment | QualityAssessment | An Assessment of fitness for purpose. | a Purpose |
+| CorrectnessAssessment | QualityAssessment | An Assessment of correctness. | a Requirement |
+| ReliabilityAssessment | QualityAssessment | An Assessment of reliability. | an Outcome that is expected |
+| RiskAssessment | Assessment | An Assessment on the Risk dimension. | the adverse Outcome |
+| CapabilityAssessment | Assessment | An Assessment on the Capability dimension. | the Activity to be accomplished |
+| HumanWelfareAssessment | Assessment | An Assessment on the Human Welfare dimension. | stated by its forms |
+| SatisfactionAssessment | HumanWelfareAssessment | An Assessment of satisfaction. | nothing in Ontok |
+| WellbeingAssessment | HumanWelfareAssessment | An Assessment of wellbeing. | nothing in Ontok |
+| SafetyAssessment | HumanWelfareAssessment | An Assessment of safety. | nothing in Ontok |
+| FulfillmentAssessment | HumanWelfareAssessment | An Assessment of fulfillment. | a Purpose |
+| RelationshipsAssessment | Assessment | An Assessment on the Relationships dimension. | stated by its forms |
+| TrustAssessment | RelationshipsAssessment | An Assessment of trust. | nothing in Ontok |
+| LoyaltyAssessment | RelationshipsAssessment | An Assessment of loyalty. | nothing in Ontok |
+| ReputationAssessment | RelationshipsAssessment | An Assessment of reputation. | nothing in Ontok |
+| StrengthAssessment | RelationshipsAssessment | An Assessment of the strength of a relationship. | nothing in Ontok |
+| ResourcesAssessment | Assessment | An Assessment on the Resources dimension. | stated by its forms |
+| AvailabilityAssessment | ResourcesAssessment | An Assessment of availability. | nothing in Ontok |
+| PreservationAssessment | ResourcesAssessment | An Assessment of preservation. | nothing in Ontok |
+
+- Where the table names what a form concerns, that form has the `concerns` property, filled by that class. A form that concerns nothing in Ontok does not have the property.
 
 ## 4. Rules of construction
 
@@ -393,9 +451,9 @@ Conditions and dependencies are expressed through these rules: by composition, b
 
 | Category | What it is | Examples |
 | --- | --- | --- |
-| Constituent class | Needed to state the properties of the nineteen defined classes. Not one of them. | State, Responsibility, Participation, Need, Interest, Assessment, and the forms of Outcome and Interaction |
+| Constituent class | Needed to state the properties of the nineteen defined classes. Not one of them. | State, Responsibility, Participation, Grant, Need, Interest, Assessment, and the forms of Outcome, Rule, Grant, Interaction, and Assessment |
 | Position | A place within a relationship. In this document every position is a property. A position does not justify a class of its own. | holder, occupant, sender, recipient, source, destination, participant, subject, input |
-| Domain type | Supplied by the organization. Ontok supports its precise representation and does not prescribe its existence or its structure. | money, quantities, currencies, resource units, the content of a State, the content of a Communication |
+| Domain type | Supplied by the organization. Ontok supports its precise representation and does not prescribe its existence or its structure. | money, quantities, currencies, resource units, the context of a Rule, the content of a Communication |
 | Entity | A domain type whose instances have identity. Entities fill the positions of those who act and hold. | people, programs, teams, departments, customers, accounts |
 
 ### 5.1 Entity
@@ -459,13 +517,16 @@ Each of these was an open question. The decision is stated in the clause it belo
 | --- | --- |
 | A maintained Outcome is not required to state an extent. | The definition of Outcome says a state is maintained. It says nothing of an extent. An organization can require one by narrowing. |
 | An Authority can grant more than one thing. | The definition lists three things an Authority can be a permission or power to do and does not limit an Authority to one. |
+| Each thing an Authority grants is a Grant with exactly one of three forms. | The three are alternatives, and alternatives are stated as complete cases. Three optional properties would need a separate check that at least one is filled. |
 | The Activities a Process composes are not its inputs. | The definition says a Process is a composition of Activities. Treating them as inputs was one way of representing that, not part of the meaning. A Process still has inputs, as every Activity does. |
 | Dependencies between Activities are not restricted to inputs. | Dependencies must be expressed structurally. Inputs are one structural expression. The definitions do not rule out others. |
-| An Activity results in Outcomes, not in a Purpose. | The definition says "defined outcomes". A Process reaches its Purpose through the accomplishes property, and its Outcomes are that Purpose's Outcomes. |
+| An Activity results in Outcomes or a Purpose, and a Process narrows that to exactly one Purpose. | A subclass can tighten what it inherits and cannot remove it. A Purpose is a composition of Outcomes, so it is within "defined outcomes". A separate property for a Process's Purpose would force a Process to leave the inherited one empty. |
 | A Decision has no context property of its own. | Its context is the context of the Rule it applies. A second statement of it could disagree with the first. |
-| The three forms of Interaction are not exclusive. | The definition lists what an exchange does. Nothing in it prevents one exchange from both communicating and transferring a responsibility. |
+| The three forms of Interaction are exclusive. | An exchange that was two forms at once would state its parties twice, as sender and recipient and again as source and destination. One form that adds a property states them once. |
 | The two forms of Outcome are exclusive. | An Outcome is one state together with one way it relates to work. A state that is produced and then maintained is two Outcomes with the same State. |
-| An Assessment names a facet only on dimensions whose definition lists distinct things. | Quality, Human Welfare, Relationships, and Resources each name several different things to assess. Economic and Time each name several ways of gaining one thing. |
+| A Rule is one of four forms, and has no force property. | What a Rule says about its target is a choice among four alternatives that other classes depend on: a Responsibility and a power to create obligations need a Requirement, and a permission to act needs a Permission. A choice that other classes depend on is stated as named forms, as it is for Outcome. A property holding the same choice would state it twice. |
+| An Assessment is one of eight forms, one per dimension, and four of those have forms of their own. | What an Assessment concerns depends on its dimension and on what it assesses within the dimension, so both are choices that something depends on. Quality, Human Welfare, Relationships, and Resources each name several different things to assess. Economic and Time each name several ways of gaining one thing, so they have no forms of their own. |
+| A closed set is a set of forms when something else depends on which member is chosen, and a set of fixed values when nothing does. | Forms can carry different properties and can be required by other classes. The three findings of an Assessment are fixed values because nothing in Ontok depends on which one is found. |
 | Ontok prescribes no measure, evidence, or appraisal on an Assessment. | The eight definitions do not require them. Money and quantities are domain types. |
 | Positions for those who act are filled by entities, which the organization supplies. | The definitions speak of participants and holders and do not define them. A Role's occupant can be a person or a program. |
 | An organization's declarations are classes, not instances. | Narrowing is defined as specializing a kind, and the alternatives of a Decision belong to its type definition. A refund policy that was an instance could not be narrowed further and could not carry alternatives. |
@@ -474,7 +535,6 @@ Each of these was an open question. The decision is stated in the clause it belo
 | There is no Case class. | A case is an instance. The alternatives are the cases a declaration admits, so a class for cases would be a second list that could contradict the selection. |
 | A power to decide is filled by a Decision class. | A Decision instance is a selection that has been made. What a holder may decide is the set of admissible cases, and that set is the class. |
 | Every fixed value is named. None is a plain string. | A position filled by an unnamed string has a meaning nobody stated. |
-| A dimension is both a subclass of Value and the value of `onDimension`. | Two names for one dimension would be one fact stated twice. |
 | Entity is a declared extension class and other domain types are not. | "Has identity" is a requirement Ontok places on those who act and hold, so it needs a class to place it on. Ontok requires nothing of other domain types except that their type is stated. |
 | A value in an open range must carry an explicit type, and a declaration must close the range. | An untyped value has no stated meaning, and a declaration is where meaning is stated. |
 | A declaration's restrictions are stated in the constraint shapes only. | An invalid combination must be rejected, and only the shapes reject. Stating a restriction in the ontology as well would state it twice. |
@@ -484,7 +544,7 @@ Each of these was an open question. The decision is stated in the clause it belo
 
 ### 8.1 Names
 
-Every class, property, and fixed value in this document has a permanent name in the namespace `https://w3id.org/ontok#`, written with the prefix `ontok:`. The name is the word used in this document: `ontok:Outcome`, `ontok:composedOf`, `ontok:required`.
+Every class, property, and fixed value in this document has a permanent name in the namespace `https://w3id.org/ontok#`, written with the prefix `ontok:`. The name is the word used in this document: `ontok:Outcome`, `ontok:composedOf`, `ontok:benefit`.
 
 An organization names its declarations and its entities in a namespace of its own.
 
@@ -502,11 +562,11 @@ The formal ontology is written in OWL. It states:
 
 The constraint shapes are written in SHACL. They state:
 
-- every "exactly one", "one or more", "two or more", and "at least one";
+- every "exactly one", "one or more", and "two or more";
 - every closed set of fixed values;
-- every restricted range, such as a Rule whose force is permitted and whose target is an Activity;
-- that every Outcome has exactly one of its two forms, and every Interaction at least one of its three;
-- that every entity is named and every value in an open range carries an explicit type.
+- every restricted range, such as a Permission whose target is an Activity;
+- that every Outcome, Rule, Grant, Interaction, and Assessment has exactly one of its forms, and that an Assessment with forms of its own has exactly one of those;
+- that every entity is named, every other instance is unnamed, and every value in an open range carries an explicit type.
 
 ### 8.4 An organization's declarations
 
