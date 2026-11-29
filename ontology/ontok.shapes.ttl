@@ -5,8 +5,8 @@
 @prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
 
-# Ontok: the constraint shapes.
-# Written from rfc/ontok.md, which governs. Classes and properties are in ontok.ttl.
+# The Ontok constraints, serialized in SHACL.
+# rfc/ontok.md is normative. The classes and properties are in ontok.ttl.
 # Validate with the ontology loaded alongside the data, so that subclass
 # relationships are visible to class targets and sh:class.
 
@@ -15,8 +15,8 @@
 # Shared shapes
 #################################################################
 
-# A value in an open range carries an explicit type (rfc 5.2): a class, or
-# for a single value a named datatype. A built-in datatype states no meaning.
+# A value of a property with an unrestricted range has an explicit type
+# (rfc 5.2): a class, or for a literal an organization-defined datatype.
 os:ExplicitlyTyped
     a sh:NodeShape ;
     sh:or (
@@ -68,7 +68,7 @@ os:ExplicitlyTyped
         ]
     ) .
 
-# A Decision class used as a value (rfc 2.6, 3.8).
+# A subclass of Decision used as a value (OWL 2 punning, rfc 2.6, 3.8).
 os:DecisionClass
     a sh:NodeShape ;
     sh:nodeKind sh:IRI ;
@@ -79,12 +79,12 @@ os:DecisionClass
 
 
 #################################################################
-# Naming (rfc 2.6, 5.1)
+# Identification (rfc 2.6, 5.1)
 #################################################################
 
-# Every entity is named (rfc 5.1). A shape cannot check that an identifier never
-# changes, is never reused, or carries no meaning; the RFC places those
-# requirements on the organization.
+# Every entity is identified by an IRI (rfc 5.1). A shape cannot check that an
+# identifier does not change, is not reused, or is opaque. The specification
+# places those requirements on the organization.
 os:EntityShape
     a sh:NodeShape ;
     sh:targetClass ontok:Entity ;
@@ -104,7 +104,7 @@ os:OutcomeShape
         sh:maxCount 1 ;
         sh:class ontok:State
     ] ;
-    # Exactly one of the two forms.
+    # Disjoint union: an instance of exactly one subclass.
     sh:xone (
         [ sh:class ontok:ProducedOutcome ]
         [ sh:class ontok:MaintainedOutcome ]
@@ -149,7 +149,7 @@ os:ProcessShape
     a sh:NodeShape ;
     sh:targetClass ontok:Process ;
     sh:property [
-        sh:path ontok:composes ;
+        sh:path ontok:composedOf ;
         sh:minCount 1 ;
         sh:class ontok:Activity
     ] ;
@@ -181,7 +181,7 @@ os:RuleShape
         sh:maxCount 1 ;
         sh:node os:ExplicitlyTyped
     ] ;
-    # Exactly one of the four forms.
+    # Disjoint union: an instance of exactly one subclass.
     sh:xone (
         [ sh:class ontok:Validity ]
         [ sh:class ontok:Permission ]
@@ -280,7 +280,7 @@ os:AuthorityShape
 os:GrantShape
     a sh:NodeShape ;
     sh:targetClass ontok:Grant ;
-    # Exactly one of the three forms.
+    # Disjoint union: an instance of exactly one subclass.
     sh:xone (
         [ sh:class ontok:ActionGrant ]
         [ sh:class ontok:DecisionGrant ]
@@ -327,7 +327,7 @@ os:ObligationGrantShape
 os:InteractionShape
     a sh:NodeShape ;
     sh:targetClass ontok:Interaction ;
-    # Exactly one of the three forms.
+    # Disjoint union: an instance of exactly one subclass.
     sh:xone (
         [ sh:class ontok:Communication ]
         [ sh:class ontok:ResponsibilityTransfer ]
@@ -461,7 +461,7 @@ os:InterestShape
         sh:class ontok:Entity
     ] ;
     sh:property [
-        sh:path ontok:concern ;
+        sh:path ontok:interestIn ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:node os:ExplicitlyTyped
@@ -470,7 +470,8 @@ os:InterestShape
 
 #################################################################
 # The eight dimensions as subclasses of Value (rfc 3.12)
-# Every Assessment of a dimension's Value has that dimension's form.
+# Every Assessment of a dimension's Value is an instance of that dimension's
+# subclass of Assessment.
 #################################################################
 
 os:EconomicShape
@@ -515,7 +516,7 @@ os:ResourcesShape
 
 
 #################################################################
-# Assessment and its forms (rfc 3.11, 3.12)
+# Assessment and its subclasses (rfc 3.11, 3.12)
 #################################################################
 
 os:AssessmentShape
@@ -527,7 +528,7 @@ os:AssessmentShape
         sh:maxCount 1 ;
         sh:in ( ontok:benefit ontok:harm ontok:noChange )
     ] ;
-    # Exactly one of the eight forms.
+    # Disjoint union: an instance of exactly one subclass.
     sh:xone (
         [ sh:class ontok:EconomicAssessment ]
         [ sh:class ontok:TimeAssessment ]
@@ -542,7 +543,7 @@ os:AssessmentShape
 os:QualityAssessmentShape
     a sh:NodeShape ;
     sh:targetClass ontok:QualityAssessment ;
-    # Exactly one of its own forms.
+    # Disjoint union: an instance of exactly one subclass.
     sh:xone (
         [ sh:class ontok:FitnessAssessment ]
         [ sh:class ontok:CorrectnessAssessment ]
@@ -552,7 +553,7 @@ os:QualityAssessmentShape
 os:HumanWelfareAssessmentShape
     a sh:NodeShape ;
     sh:targetClass ontok:HumanWelfareAssessment ;
-    # Exactly one of its own forms.
+    # Disjoint union: an instance of exactly one subclass.
     sh:xone (
         [ sh:class ontok:SatisfactionAssessment ]
         [ sh:class ontok:WellbeingAssessment ]
@@ -563,7 +564,7 @@ os:HumanWelfareAssessmentShape
 os:RelationshipsAssessmentShape
     a sh:NodeShape ;
     sh:targetClass ontok:RelationshipsAssessment ;
-    # Exactly one of its own forms.
+    # Disjoint union: an instance of exactly one subclass.
     sh:xone (
         [ sh:class ontok:TrustAssessment ]
         [ sh:class ontok:LoyaltyAssessment ]
@@ -574,13 +575,13 @@ os:RelationshipsAssessmentShape
 os:ResourcesAssessmentShape
     a sh:NodeShape ;
     sh:targetClass ontok:ResourcesAssessment ;
-    # Exactly one of its own forms.
+    # Disjoint union: an instance of exactly one subclass.
     sh:xone (
         [ sh:class ontok:AvailabilityAssessment ]
         [ sh:class ontok:PreservationAssessment ]
     ) .
 
-# Forms that concern an Ontok class.
+# Subclasses with a range for ontok:concerns.
 
 os:FitnessAssessmentShape
     a sh:NodeShape ;
@@ -642,7 +643,7 @@ os:FulfillmentAssessmentShape
         sh:class ontok:Purpose
     ] .
 
-# Forms that concern nothing in Ontok.
+# Subclasses without ontok:concerns.
 
 os:EconomicAssessmentShape
     a sh:NodeShape ;

@@ -17,7 +17,7 @@ ex:Person rdfs:subClassOf ontok:Entity .
 ex:RefundIssued rdfs:subClassOf ontok:State .
 
 [] a ontok:Process ;
-    ontok:composes [ a ontok:ProducedOutcome ;
+    ontok:composedOf [ a ontok:ProducedOutcome ;
             ontok:hasState [ a ex:RefundIssued ] ] ;
     ontok:resultsIn [ a ontok:Purpose ;
             ontok:composedOf [ a ontok:ProducedOutcome ;

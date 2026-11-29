@@ -21,7 +21,7 @@ ex:Person rdfs:subClassOf ontok:Entity .
             ontok:finds ontok:benefit ] ;
     ontok:hasSubject [ a ex:Service ] ;
     ontok:relativeTo [ a ontok:Interest ;
-            ontok:concern [ a ex:Service ] ;
+            ontok:interestIn [ a ex:Service ] ;
             ontok:holder ex:alice,
                 ex:bob ] .
 

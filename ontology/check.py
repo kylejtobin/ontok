@@ -12,14 +12,14 @@ Run from the repository root:
 The check fails if any of these is false:
 
 1. Both Turtle files parse.
-2. Every class has a label and a definition, and every property and fixed
-   value has a label.
+2. Every class and property has a label and a definition, and every
+   individual has a label.
 3. The shapes use only terms the ontology declares.
 4. A reasoner finds no contradiction in the ontology.
 5. Every example under examples/valid is accepted by the shapes, and every
    example under examples/invalid is rejected.
 6. Every constraint in the shapes is broken by at least one invalid example.
-7. Every class, property, and fixed value in the ontology is used by at least
+7. Every class, property, and individual in the ontology is used by at least
    one valid example.
 """
 
@@ -132,7 +132,7 @@ def main() -> int:
     for term in sorted(declared):
         if (term, RDFS.label, None) not in ontology:
             problems.append(f"no label: {local(term)}")
-    for term in sorted(classes):
+    for term in sorted(classes | properties):
         if (term, SKOS.definition, None) not in ontology:
             problems.append(f"no definition: {local(term)}")
 
@@ -157,9 +157,9 @@ def main() -> int:
     for key in sorted(set(constraints) - fired, key=lambda k: constraints[k]):
         problems.append(f"no invalid example breaks: {constraints[key]}")
 
-    # 7. Every term is used by some valid example. A class with forms is
-    # used through its forms, and Entity and State through an organization's
-    # subclasses, so those are counted when any subclass is used.
+    # 7. Every term is used by some valid example. A class that is a disjoint
+    # union is used through its subclasses, and Entity and State through an
+    # organization's subclasses, so those are counted when any subclass is used.
     typed = set(valid_data.objects(None, RDF.type))
     for cls in set(typed):
         typed |= set(ontology.transitive_objects(cls, RDFS.subClassOf))
@@ -172,11 +172,11 @@ def main() -> int:
         problems.append(f"no valid example uses the property: {local(prop)}")
     used_values = set(valid_data.objects())
     for value in sorted(values - used_values):
-        problems.append(f"no valid example uses the fixed value: {local(value)}")
+        problems.append(f"no valid example uses the individual: {local(value)}")
 
     valid_count = len(list((HERE / "examples" / "valid").glob("*.ttl")))
     invalid_count = len(list((HERE / "examples" / "invalid").glob("*.ttl")))
-    print(f"ontology: {len(classes)} classes, {len(properties)} properties, {len(values)} fixed values")
+    print(f"ontology: {len(classes)} classes, {len(properties)} properties, {len(values)} individuals")
     print(f"examples: {valid_count} valid, {invalid_count} invalid")
     print(f"constraints: {len(constraints)}, broken by an invalid example: {len(set(constraints) & fired)}")
     if problems:

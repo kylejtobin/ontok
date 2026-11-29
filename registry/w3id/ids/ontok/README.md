@@ -1,6 +1,6 @@
 # /ontok/
 
-Permanent identifiers for Ontok, an open core ontology for an organization's work.
+Permanent identifiers for Ontok, a core ontology for an organization.
 
 - `https://w3id.org/ontok` is the ontology. Its terms are `https://w3id.org/ontok#Name`.
 - `https://w3id.org/ontok/shapes` is the SHACL constraint shapes.

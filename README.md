@@ -1,45 +1,89 @@
 # Ontok
 
-Ontok is an open core ontology for an organization's work. An organization extends it to declare what its work is, who answers for it, under what bounds, toward what end, and what it is worth, as one model that people, software, and agents read the same way.
+Ontok is a core ontology for an organization, published as an OWL 2 ontology with SHACL shapes. An organization extends it with classes for its own work and data, so that both are described in one ontology that people, software, and agents interpret the same way.
 
 Its purpose is that an organization's work has one stated meaning, and the work is done from it.
 
-## The gap it fills
+## What it models
 
-Data modeling specifies what an organization has and the trace its work leaves behind. It does not specify the work itself: what can happen, in what state, who may do it, under what authority, and what it is for. That knowledge sits in workflow tools, permission tables, policy documents, and people's heads, each with its own vocabulary. Agents can now operate parts of an organization, and they have no model of the whole to act from.
+Ontok has ten root classes: Outcome, Purpose, Activity, Rule, Decision, Role, Authority, Interaction, Event, and Value. Every other class is a subclass of one of them or a supporting class.
 
-## What Ontok is
+An organization defines its own entities, such as customers, orders, and teams, as subclasses of `ontok:Entity`, and relates them to these classes through Ontok's properties. A statement about an entity then has context: the Event that asserted it, the Activity that produced it, the Rule that governed it, the Purpose it served, and its Value.
 
-- **Prescriptive.** Its classes describe work as declared, before it happens. One class, Event, asserts that something occurred. Every other class describes without claiming anything took place.
-- **Small.** Ten root classes: Outcome, Purpose, Activity, Rule, Decision, Role, Authority, Interaction, Event, Value. Every other class is a specialization or a form of one of them.
-- **Extended by subclassing.** An organization declares its own processes, roles, rules, and decisions as subclasses that restrict the properties of Ontok's classes. Any instance of a declaration is a valid instance of its parent.
-- **Closed-world.** Constraint shapes reject an invalid declaration or instance when it is written. Nothing is left to be caught afterward.
-- **Inclusive of worth.** Value is the worth of something relative to a need, an interest, or a purpose, assessed on eight dimensions that are never collapsed into one number.
-- **Independent of who acts.** A Role is separate from its occupant, which can be a person, a program, or no one yet.
+Data modeling usually specifies what an organization has and the trace its work leaves behind. Ontok specifies the work as well: what can happen, in what state, who may do it, under what authority, and for what purpose.
 
-## What it is for
+## Example
 
-Ontok is the foundation for an event-sourced, semantically typed, declarative operating system for an organization: declarations are classes, Events are the only recorded facts, and current state is derived from the two. None of that machinery is in this repository. Ontok runs nothing. It is the model such a system executes from.
+An organization, with the prefix `acme:`, defines an Activity for issuing a refund. The ontology part states the extension classes. The shape states the restrictions: exactly one refund request as input, and exactly one produced Outcome whose State is "refund issued".
 
-## Why not build on BFO
+```turtle
+@prefix acme:  <https://acme.example/ontology#> .
+@prefix ontok: <https://w3id.org/ontok#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
 
-BFO is a top-level ontology that classifies what exists and what occurs, in any domain. Ontok does a different job at a different level.
+acme:RefundRequest a owl:Class .
+acme:RefundIssued  a owl:Class ; rdfs:subClassOf ontok:State .
+acme:IssueRefund   a owl:Class ; rdfs:subClassOf ontok:Activity .
 
-- **BFO describes; Ontok declares.** BFO is realist: a process that has not occurred has no direct place in it. In Ontok the declaration of work is the primary object.
-- **BFO is open-world.** Given an invalid combination, OWL infers new facts. Ontok requires that an invalid combination be rejected, which takes closed-world constraints.
-- **BFO has no rules, authority, decisions, purposes, or value.** They are the core of an organization's work. Under BFO they arrive only through large extension ontologies built to describe data about the world.
-- **Ontok can be held whole.** Ten root classes can be learned by a person and given to an agent in full.
+acme:IssueRefundShape
+    a sh:NodeShape ;
+    sh:targetClass acme:IssueRefund ;
+    sh:property [
+        sh:path ontok:hasInput ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class acme:RefundRequest
+    ] ;
+    sh:property [
+        sh:path ontok:resultsIn ;
+        sh:maxCount 1 ;
+        sh:class ontok:ProducedOutcome ;
+        sh:node [ sh:property [ sh:path ontok:hasState ; sh:class acme:RefundIssued ] ]
+    ] .
+```
 
-BFO is rigorous where Ontok is silent: on entities, time, parthood, and identity. Ontok leaves an organization's entities to the organization. The two are compatible, and Ontok's classes can be aligned under BFO where that reach is needed.
+Ontok's own shapes continue to apply to every instance of `acme:IssueRefund`, so an instance that is valid for the extension class is valid as an `ontok:Activity`.
 
-## In this repository
+## Design
 
-| File | What it is |
+- **Prescriptive classes.** A class describes work as it is defined, before it occurs. Event is the only class whose instances assert that something occurred.
+- **Closed-world validation.** OWL has open-world semantics and does not reject invalid data. The SHACL shapes do, so an invalid extension or instance is rejected when it is validated.
+- **Extension by subclassing.** An organization models its work as subclasses of Ontok's classes with restricted properties. Every valid instance of an extension class is a valid instance of its superclass.
+- **Entity identity.** Every entity is identified by one IRI that does not change, is not reused, and is opaque. Other instances refer to an entity by that identifier.
+- **Value.** A Value is assessed relative to a need, an interest, or a purpose, on one or more of eight dimensions. Assessments on different dimensions remain separate.
+
+Ontok is the ontology for an event-sourced, semantically typed, declarative operating system for an organization. That system is not in this repository. Ontok does not execute work or store data.
+
+## Relation to BFO
+
+BFO is a top-level ontology that classifies what exists and what occurs in any domain. Ontok is a core ontology for one domain, and the two differ in three ways that matter for this use.
+
+- **Ontok is prescriptive.** BFO is realist: a process that has not occurred has no direct representation in it. In Ontok the definition of work is the primary object.
+- **Ontok is validated under closed-world semantics.** BFO is an OWL ontology and is used with open-world reasoning.
+- **Ontok defines rules, authority, decisions, purposes, and value.** BFO does not. Under BFO they come from extension ontologies.
+
+BFO defines entities, time, parthood, and identity in detail. Ontok does not: it leaves an organization's entities to the organization. The two are compatible, and Ontok's classes can be aligned under BFO.
+
+## Repository
+
+| Path | Contents |
 | --- | --- |
-| `rfc/ontok.md` | The specification. It defines every class, property, and constraint, and it governs the other files. |
-| `ontology/ontok.ttl` | The ontology in OWL, in the namespace `https://w3id.org/ontok#`. |
+| `rfc/ontok.md` | The specification. It is normative. |
+| `ontology/ontok.ttl` | The ontology in OWL 2. Namespace: `https://w3id.org/ontok#`, prefix `ontok:`. |
 | `ontology/ontok.shapes.ttl` | The constraints in SHACL. |
+| `ontology/examples/` | Valid and invalid examples. |
+| `ontology/check.py` | Checks the ontology, the shapes, and the examples against each other. |
 
-The specification, ontology, and shapes are complete. No language binding and no running system exist yet.
+To run the check:
+
+```sh
+uv run ontology/check.py
+```
+
+## Status
+
+Ontok is a draft and has no released version. The namespace is not yet registered, so its IRIs do not resolve. No binding to a programming language exists yet.
 
 Licensed under Apache 2.0.

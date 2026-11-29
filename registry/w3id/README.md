@@ -70,8 +70,8 @@ ontok: add redirects for the Ontok ontology namespace
 ```markdown
 ## Brief description
 
-Adds the identifier `/ontok/` for Ontok, an open core ontology for an
-organization's work: https://github.com/kylejtobin/ontok
+Adds the identifier `/ontok/` for Ontok, a core ontology for an
+organization: https://github.com/kylejtobin/ontok
 
 - `https://w3id.org/ontok` redirects to the ontology (Turtle) or the project page.
 - `https://w3id.org/ontok/shapes` redirects to its SHACL shapes.
