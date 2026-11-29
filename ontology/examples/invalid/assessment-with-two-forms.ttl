@@ -1,0 +1,27 @@
+# Invalid: assessment with two forms.
+
+@prefix ex: <https://example.org/acme#> .
+@prefix ontok: <https://w3id.org/ontok#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:RefundApproval a owl:Class ;
+    rdfs:subClassOf ontok:Decision .
+
+ex:alice a ex:Person .
+
+ex:RefundIssued rdfs:subClassOf ontok:State .
+
+ex:bob a ex:Person .
+
+ex:Person rdfs:subClassOf ontok:Entity .
+
+[] a ontok:Value ;
+    ontok:hasAssessment [ a ontok:EconomicAssessment,
+                ontok:TimeAssessment ;
+            ontok:finds ontok:benefit ] ;
+    ontok:hasSubject [ a ex:Service ] ;
+    ontok:relativeTo [ a ontok:Need ;
+            ontok:holder ex:bob ;
+            ontok:requires [ a ex:RefundIssued ] ] .
+

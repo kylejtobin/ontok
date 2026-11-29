@@ -1,0 +1,26 @@
+# Invalid: decision grant with a non-decision class.
+
+@prefix ex: <https://example.org/acme#> .
+@prefix ontok: <https://w3id.org/ontok#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:RefundApproval a owl:Class ;
+    rdfs:subClassOf ontok:Decision .
+
+ex:RefundIssued rdfs:subClassOf ontok:State .
+
+ex:bob a ex:Person .
+
+ex:Other a owl:Class .
+
+ex:alice a ex:Person .
+
+ex:Person rdfs:subClassOf ontok:Entity .
+
+[] a ontok:Authority ;
+    ontok:establishedBy [ a ex:Charter ] ;
+    ontok:grants [ a ontok:DecisionGrant ;
+            ontok:empowersDecision ex:Other ] ;
+    ontok:heldBy ex:alice .
+

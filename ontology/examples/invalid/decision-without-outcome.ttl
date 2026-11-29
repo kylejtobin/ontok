@@ -1,0 +1,26 @@
+# Invalid: decision without outcome.
+
+@prefix ex: <https://example.org/acme#> .
+@prefix ontok: <https://w3id.org/ontok#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:RefundApproval a owl:Class ;
+    rdfs:subClassOf ontok:Decision .
+
+ex:alice a ex:Person .
+
+ex:bob a ex:Person .
+
+ex:RefundIssued rdfs:subClassOf ontok:State .
+
+ex:Person rdfs:subClassOf ontok:Entity .
+
+[] a ontok:Decision ;
+    ontok:appliesRule [ a ontok:Permission ;
+            ontok:hasContext [ a ex:RefundRequest ] ;
+            ontok:hasTarget [ a ontok:Activity ;
+                    ontok:hasInput [ a ex:RefundRequest ] ;
+                    ontok:resultsIn [ a ontok:ProducedOutcome ;
+                            ontok:hasState [ a ex:RefundIssued ] ] ] ] .
+
