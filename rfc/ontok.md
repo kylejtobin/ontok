@@ -142,11 +142,7 @@ The structure among the ten root classes is the set of properties that connect t
 
 **An instance is not a claim.** A declaration describes work. An instance is one value that fits the description. Neither says that anything occurred. Only an Event makes that claim, about the instance it asserts.
 
-**Only classes and entities are named.**
-
-- Every class, property, and fixed value has a name. This includes the classes an organization declares.
-- Every entity has a name, because an entity has identity.
-- Every other instance is an unnamed value. Two instances of the same class with the same parts are the same value. An unnamed value appears inside an Event or inside another instance.
+**Entities are identified.** An entity has identity, so it has exactly one identifier, which is its name (5.1). Every class, property, and fixed value has a name too, including the classes an organization declares. Ontok places no rule on whether any other instance is named: an organization can name an Event, a Decision, or anything else it needs to refer to.
 
 **A class can be used as a value.** Where a property refers to a declaration itself, and not to one case of it, the property is filled by the class. Ontok has one such property: `empowersDecision` on DecisionGrant (3.8) is filled by a Decision class.
 
@@ -377,13 +373,13 @@ Every Interaction has exactly one of three forms, each a subclass of Interaction
 | Property of Assessment | Filled by | How many |
 | --- | --- | --- |
 | finds | Finding | exactly one |
-| concerns | The Ontok class that the form refers to (3.12) | exactly one on the forms for which 3.12 names one, unless it is already the subject or the basis of the Value |
+| concerns | The Ontok class that the form refers to (3.12) | exactly one, on the forms for which 3.12 names one |
 
 - Benefit and harm are determined relative to the basis. The direction of a change is not its worth: the same change can benefit one basis and harm another.
 - The subject and the basis are stated once for the Value, however many dimensions are assessed.
 - Assessments on several dimensions are kept as separate Assessments. They are not combined into one quantity.
 - An Assessment can carry a measure of a domain type, such as an amount of money or a duration. Ontok does not prescribe it.
-- Where what an Assessment concerns is already the subject or the basis of its Value, it is not stated a second time.
+- What an Assessment concerns and what its Value is relative to are separate facts. They can be the same Purpose, and each is still stated.
 
 ### 3.12 The eight dimensions
 
@@ -443,7 +439,7 @@ The meaning of a model is established bottom-up, through its constituents, relat
 2. A fact is stated in one place. Where two statements would have to agree, only one of them exists.
 3. An invalid combination is excluded by how the classes are built. Constraints are placed on the constituents and are not left to a later check.
 4. Describing something does not assert that it happened. Only an Event asserts an occurrence, and an Event is a claim, not proof.
-5. Entities carry identity. A class is named and is not a particular thing. Every other instance is an unnamed value (2.6). Change over time is the record of Events.
+5. Entities carry identity. A class is named and is not a particular thing. Change over time is the record of Events.
 
 Conditions and dependencies are expressed through these rules: by composition, by constraints, and by the properties between classes. They are not additional classes.
 
@@ -458,7 +454,21 @@ Conditions and dependencies are expressed through these rules: by composition, b
 
 ### 5.1 Entity
 
-Ontok declares one extension class, Entity. It has no properties. An organization declares its own entity classes as subclasses of it. Every entity is named. Entity is not one of the nineteen defined classes and is not a constituent class: Ontok says nothing about what an entity is beyond that it has identity.
+Ontok declares one extension class, Entity. An organization declares its own entity classes as subclasses of it and gives them whatever properties it needs. Entity is not one of the nineteen defined classes and is not a constituent class.
+
+Something is an entity if it remains the same thing while what is true of it changes. A customer who changes address is the same customer. An amount of money is a value, not an entity.
+
+Ontok requires one thing of an entity: an identifier.
+
+- Every entity has exactly one identifier. It is the entity's name.
+- The identifier never changes.
+- The identifier is never reused for another entity.
+- The identifier carries no meaning. It is not an email address, a personal name, or anything else that describes the entity or could change.
+- Anything that refers to an entity refers to it by its identifier and does not hold a copy of it.
+
+Ontok does not define an entity's other properties. It does not determine whether two identifiers refer to the same real thing.
+
+The constraint shapes check that every entity is named. They cannot check that an identifier never changes, is never reused, or carries no meaning. Those are requirements on the organization.
 
 ### 5.2 Open ranges
 
@@ -530,7 +540,10 @@ Each of these was an open question. The decision is stated in the clause it belo
 | Ontok prescribes no measure, evidence, or appraisal on an Assessment. | The eight definitions do not require them. Money and quantities are domain types. |
 | Positions for those who act are filled by entities, which the organization supplies. | The definitions speak of participants and holders and do not define them. A Role's occupant can be a person or a program. |
 | An organization's declarations are classes, not instances. | Narrowing is defined as specializing a kind, and the alternatives of a Decision belong to its type definition. A refund policy that was an instance could not be narrowed further and could not carry alternatives. |
-| Only classes and entities are named. Every other instance is an unnamed value. | Identity belongs to particulars. A definition is not a particular, and an instance of a definition has no identity apart from its parts. |
+| An entity must be named. Ontok places no rule on naming any other instance. | An entity has identity, and identity needs a name. Whether an Event or a Decision needs to be referred to is the organization's decision. Forbidding it would make a record whose events cannot be identified. |
+| An entity's identifier never changes, is never reused, and carries no meaning. | Events are permanent and refer to an entity by its identifier. An identifier that changed or was reused would make past Events point at the wrong thing. One that carried meaning, such as an email address, would have to change when that meaning did, and would put personal data into a permanent record. |
+| Ontok does not define an entity's other properties or resolve duplicates. | They are the organization's own things, which Ontok does not define. Deciding that two identifiers name the same real thing needs knowledge Ontok does not have. |
+| A form that concerns an Ontok class always states it. | What an Assessment concerns and what its Value is relative to are separate facts that can coincide. Stating both is not stating one fact twice, and an exception for when they coincide would need a rule that reaches outside the Assessment. |
 | Composition structure is stated by the declaration, as restrictions on one property. | Narrowing restricts constituents, cardinalities, and alternatives, which are exactly the three distinctions a composition makes. A separate structure would state them a second time. |
 | There is no Case class. | A case is an instance. The alternatives are the cases a declaration admits, so a class for cases would be a second list that could contradict the selection. |
 | A power to decide is filled by a Decision class. | A Decision instance is a selection that has been made. What a holder may decide is the set of admissible cases, and that set is the class. |
@@ -566,7 +579,7 @@ The constraint shapes are written in SHACL. They state:
 - every closed set of fixed values;
 - every restricted range, such as a Permission whose target is an Activity;
 - that every Outcome, Rule, Grant, Interaction, and Assessment has exactly one of its forms, and that an Assessment with forms of its own has exactly one of those;
-- that every entity is named, every other instance is unnamed, and every value in an open range carries an explicit type.
+- that every entity is named and every value in an open range carries an explicit type.
 
 ### 8.4 An organization's declarations
 

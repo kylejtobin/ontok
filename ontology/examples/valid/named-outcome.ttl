@@ -1,4 +1,4 @@
-# Invalid: named outcome.
+# Valid: named outcome.
 
 @prefix ex: <https://example.org/acme#> .
 @prefix ontok: <https://w3id.org/ontok#> .
