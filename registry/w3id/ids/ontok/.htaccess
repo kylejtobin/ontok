@@ -1,0 +1,51 @@
+# # /ontok/
+#
+# Permanent identifiers for Ontok, an open core ontology for an
+# organization's work.
+#
+# https://w3id.org/ontok               the ontology; terms are https://w3id.org/ontok#Name
+# https://w3id.org/ontok/shapes        the SHACL constraint shapes
+# https://w3id.org/ontok/X.Y.Z         one release of the ontology
+# https://w3id.org/ontok/X.Y.Z/shapes  the shapes of that release
+#
+# Source and specification: https://github.com/kylejtobin/ontok
+#
+# ## Contact
+# This space is administered by:
+#
+# Kyle Tobin
+# tobin.kyle@gmail.com
+# GitHub username: kylejtobin
+
+RewriteEngine on
+
+# --- Explicit file names, for tools that do not negotiate ---
+
+RewriteRule ^ontok\.ttl$ https://kylejtobin.github.io/ontok/ontology/ontok.ttl [R=303,L]
+RewriteRule ^shapes\.ttl$ https://kylejtobin.github.io/ontok/ontology/ontok.shapes.ttl [R=303,L]
+
+# --- The current ontology ---
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^$ https://kylejtobin.github.io/ontok/ontology/ontok.ttl [R=303,L]
+
+RewriteRule ^$ https://kylejtobin.github.io/ontok/ [R=303,L]
+
+# --- The current shapes ---
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes$ https://kylejtobin.github.io/ontok/ontology/ontok.shapes.ttl [R=303,L]
+
+RewriteRule ^shapes$ https://kylejtobin.github.io/ontok/ [R=303,L]
+
+# --- One release. Only version numbers match. ---
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^([0-9]+\.[0-9]+\.[0-9]+)$ https://kylejtobin.github.io/ontok/ontology/releases/$1/ontok.ttl [R=303,L]
+
+RewriteRule ^([0-9]+\.[0-9]+\.[0-9]+)$ https://github.com/kylejtobin/ontok/tree/v$1 [R=303,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^([0-9]+\.[0-9]+\.[0-9]+)/shapes$ https://kylejtobin.github.io/ontok/ontology/releases/$1/ontok.shapes.ttl [R=303,L]
+
+RewriteRule ^([0-9]+\.[0-9]+\.[0-9]+)/shapes$ https://github.com/kylejtobin/ontok/tree/v$1 [R=303,L]
