@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "pydantic-docs": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/absolute/path/to/mcp_pydantic_docs",
+        "run",
+        "mcp-pydantic-docs"
+      ]
+    }
+  }
+}
