@@ -1,143 +1,521 @@
-# Ontok
+# Ontok: specification
 
-Ontok is the shared semantic foundation for stating what an organization's work is and what that work is worth. It consists of nineteen kinds with agreed definitions, the relationships those definitions require, and narrowing, by which an organization builds increasingly specific models from the nineteen.
+This document states Ontok completely in plain language. The formal ontology and its constraint shapes are written from this document and encode it. Bindings express it. Where any of them disagrees with this document, this document governs.
 
-Ontok defines the semantics. It runs nothing, and it is defined by no programming language. Bindings express it: the Python binding expresses it through Pydantic types, and an RDF binding represents it for graph use. A binding does not redefine Ontok.
+## 1. What Ontok is
 
-## 1. The nineteen kinds
+### 1.1 Purpose
 
-### 1.1 Work
+Ontok exists so that an organization's work has one stated meaning, and the work is done from it.
 
-| Kind | Definition |
+The meaning of an organization's work has had no small, shared, open form. Data modeling specifies what an organization has and the trace its work leaves behind. It does not specify the work: what can happen, in what state, who may do it, under what authority, and what it is for. Ontok is that form.
+
+### 1.2 Type
+
+Ontok is a classification system for an organization's work and what that work is worth. In standard terms it is a core ontology for the enterprise domain: a small set of classes that an organization specializes into its own.
+
+### 1.3 What it is for
+
+Ontok is the foundation for an event-sourced, semantically typed, declarative operating system for an organization, in which the organization's data and its work are both described on one graph. That system is not part of Ontok, and Ontok contains none of its machinery. The requirement shapes the classes in three ways:
+
+- Event is the only class that asserts that something occurred. Every other class describes work without claiming that anything has happened.
+- No class other than Event is tied to a moment. What has happened is the record of Events.
+- Every class an organization defines is a subclass of an Ontok class, so it keeps that class's meaning.
+
+### 1.4 Boundary
+
+- Ontok supplies meaning. It runs nothing and stores nothing.
+- Ontok is defined by no programming language and no data format.
+- Ontok does not define the organization's own things: its people, programs, teams, customers, accounts, money, or resources. The organization supplies them (Clause 5).
+
+### 1.5 The test for what belongs
+
+Something belongs in Ontok only if it helps state, once, what the work is: what is done, who answers for it, under what bounds, toward what end, and what it is worth, so that the work can be done from that statement or measured against it.
+
+### 1.6 Questions Ontok must be able to answer
+
+1. What states does the organization intend, and which are required together or alternative?
+2. What work produces or maintains a given state, and from what inputs?
+3. Who is responsible for a given piece of work or state?
+4. Who holds the power to act, decide, or create an obligation, and on what basis?
+5. What is valid, permitted, required, or prohibited for a target in a context?
+6. Which rule and which result make up a given determination?
+7. What is asserted to have occurred?
+8. What is something worth, to whom, relative to what, and on which dimensions?
+
+### 1.7 Terms used in this document
+
+| Term | Meaning |
 | --- | --- |
-| Purpose | An intended organizational end expressed through a composition of desired outcomes. |
-| Activity | A unit of work that transforms inputs into defined outcomes. |
-| Process | An organized composition of activities that collectively accomplishes a purpose. |
-| Role | A defined set of responsibilities associated with participation in organizational work. |
-| Authority | The formally established permission or power to perform actions, make decisions, or create obligations. |
-| Rule | A declarative constraint or requirement governing what is valid, permitted, required, or prohibited. |
-| Decision | A determination that selects among possible outcomes according to applicable rules and available context. |
-| Event | An asserted occurrence that may trigger or affect organizational work. |
-| Interaction | An exchange between participants that communicates information, transfers responsibility, or coordinates work. |
-| Outcome | A resulting or intended state produced or maintained through organizational activity. |
+| Class | A category of thing that Ontok defines. Ontok's agreed definitions call a class a "kind"; the two words mean the same thing here. |
+| Subclass | A class that is a more specific form of another class, its parent. |
+| Property | A named relationship from one class to what fills it. |
+| Constituent class | A class that is needed to state the properties of the nineteen defined classes and is not itself one of them. |
+| Declaration | A class an organization defines by narrowing an Ontok class. |
+| Instance | One value built from a class. |
+| Case | One admissible instance of a declared class: all of its parts, stated together. |
+| Fixed value | One of a closed set of named values that Ontok defines, such as the four forces of a Rule. |
+| Domain type | A type the organization supplies. Ontok does not define it. |
+| Entity | A domain type whose instances have identity: a person, a program, a team, a customer, an account. |
 
-### 1.2 Value
+## 2. Structure
 
-| Kind | Definition |
+### 2.1 The classes
+
+Ontok has nineteen agreed definitions. They define ten root classes and nine subclasses.
+
+```
+Outcome
+Purpose
+Activity
+└── Process
+Rule
+Decision
+Role
+Authority
+Interaction
+Event
+Value
+├── Economic
+├── Time
+├── Quality
+├── Risk
+├── Capability
+├── Human Welfare
+├── Relationships
+└── Resources
+```
+
+### 2.2 The rule for the hierarchy
+
+A class is a subclass of another only if every instance of it can be used wherever the parent is expected, with every property of the parent keeping its meaning. This is the same rule as narrowing (Clause 6). The hierarchy inside Ontok and an organization's extension of it are one mechanism.
+
+Two relationships pass the rule:
+
+- A Process is an Activity. Work decomposes into work, so a Process must be usable wherever an Activity is: inside another Process, as the target of a Responsibility, as the work a Coordination coordinates.
+- Each of the eight dimensions is a Value. It has every property a Value has and restricts one of them.
+
+### 2.3 Relationships that are not subclassing
+
+Each of the following was tested against the rule and fails it. They are relationships between root classes, stated as properties in Clause 3.
+
+| Relationship | Why it is not subclassing |
 | --- | --- |
-| Value | The worth or significance of something relative to a need, interest, or purpose, expressed through one or more dimensions of benefit or harm. |
-| Economic | Money earned, saved, preserved, or made available. |
-| Time | Time saved, gained, or made available. |
-| Quality | Fitness for purpose, correctness, and reliability. |
-| Risk | Reduced exposure to uncertain adverse outcomes. |
-| Capability | Increased ability to accomplish something. |
-| Human Welfare | Satisfaction, wellbeing, safety, and fulfillment. |
-| Relationships | Trust, loyalty, reputation, and strength of relationships. |
-| Resources | Availability and preservation of scarce assets or materials. |
+| Purpose and Outcome | A Purpose is composed of Outcomes. An Outcome is one state with no intent. A Purpose is a composition, with alternatives, and it carries intent. |
+| Role and Rule | A Role is a set of Rules. A set is not one of its members. |
+| Authority and Rule | An Authority has a holder and a basis, which a Rule does not, and it can grant a power to decide, which is not a Rule. |
+| Decision and Activity | An Activity produces its Outcome. A Decision selects one. Deciding to issue a refund does not issue it. |
+| Interaction and Activity | An Activity is work that results in Outcomes and names no participants. An Interaction is an exchange between participants and declares no result. |
+| Event and every other class | Event asserts that something occurred. No other class does. |
 
-The eight dimensions specialize Value.
+### 2.4 No grouping classes
 
-The nineteen definitions establish what Ontok must be able to represent. They are not a mandate to create exactly nineteen types in a model.
+There is no class above the ten roots. A parent class is justified only when it has its own definition, its own properties, and some property that must accept any of its children. No property in Ontok needs that. Where a property accepts more than one class, the alternatives are listed on that property.
 
-## 2. What the definitions require
+### 2.5 Dependencies among the root classes
 
-Each definition requires certain constituents and relationships to be expressible. How a constituent is represented belongs to the binding.
+The structure among the ten root classes is the set of properties that connect them. Each is defined in Clause 3.
 
-**Outcome.** An Outcome has a state and exactly one way that state relates to work: produced, when the state is brought about, or maintained, when the state holds throughout a stated extent. A maintained Outcome requires that extent; a produced Outcome does not universally require one. Whether an Outcome is intended or has occurred is not part of the Outcome. A Purpose intends it; an Event may assert its occurrence. Both use the same Outcome kind.
+| Class | Depends on | How |
+| --- | --- | --- |
+| Outcome | none | |
+| Purpose | Outcome | is composed of Outcomes |
+| Activity | Outcome | results in Outcomes |
+| Process | Activity, Purpose | composes Activities and accomplishes a Purpose |
+| Rule | none | |
+| Decision | Rule, Outcome | applies one Rule and selects one Outcome |
+| Role | Rule, Activity, Outcome | is made of Responsibilities, each a Rule that requires an Activity or an Outcome |
+| Authority | Rule, Activity, Decision | grants permission to act, power to decide, or power to create an obligation |
+| Interaction | Role, Activity | transfers a Responsibility or coordinates an Activity |
+| Event | none | asserts an occurrence of any class |
+| Value | Purpose, Outcome, Activity, Rule | is worth relative to a Purpose, and its Assessments can concern a Purpose, an Outcome, an Activity, or a Rule |
 
-**Purpose.** A composition of one or more desired Outcomes, without a second independently stated goal. Outcomes required together occupy jointly required positions. When any one of several Outcomes suffices at a position, those Outcomes are alternatives at that position. A group of like Outcomes may occupy a position as a nested composition with stated cardinality.
+### 2.6 Declarations, instances, and identity
 
-**Activity.** Its admitted inputs and defined results form a complete admissible case. An Activity may have no inputs. Its results may be an Outcome, a composition of Outcomes, or a Purpose. When only certain results follow from particular inputs, each permitted input/result combination is a separate complete case, and those cases are alternatives. Work on which an Activity depends, or an Event asserting that work's Outcome, is among its inputs. Dependencies between Activities are not expressed by an independent order or sequence.
+**Declarations are classes.** Everything an organization states about its work is a declaration: a subclass of an Ontok class (Clause 6). A refund policy is a subclass of Rule. It is not an instance of Rule.
 
-**Process.** A specialization of Activity whose inputs are a composition of Activities and whose result is a Purpose. That Purpose is stated once, as the Process result; a separate goal is not permitted. The composition distinguishes Activities required together from alternatives where one suffices. Dependencies between Activities are expressed through the dependent Activity's inputs, including an Event asserting a prior Outcome where applicable. A composition of jointly required Activities does not by itself imply ordering or simultaneous execution.
+**Instances are cases.** The properties in Clause 3 are stated for an instance. A declaration restricts them: it says which classes can fill each property, how many, and in which combinations. An instance is one case of its class: one admissible combination of parts.
 
-**Rule.** A context, a target, and a force. The force is one of valid, permitted, required, or prohibited.
+**An instance is not a claim.** A declaration describes work. An instance is one value that fits the description. Neither says that anything occurred. Only an Event makes that claim, about the instance it asserts.
 
-**Role.** A composition of one or more Responsibilities associated with participation in work. A Responsibility is a Rule whose force is required and whose target is work or an Outcome, including a maintained Outcome. It may require an end without prescribing the Activity that achieves it. A Role does not contain its occupant: a separate Participation associates an occupant with the Role. A Role may remain unoccupied, and an occupant may be a person or a program.
+**Only classes and entities are named.**
 
-**Authority.** A holder, the formal basis establishing authority, and exactly one grant. The grant is one of: permission to perform stated work, expressed by a Rule whose force is permitted; power to make Decisions within a stated scope, not an already made Decision; or power to create a stated obligation, expressed by a Rule whose force is required. None of these grants asserts that the permitted action, Decision, or obligation creation has occurred.
+- Every class, property, and fixed value has a name. This includes the classes an organization declares.
+- Every entity has a name, because an entity has identity.
+- Every other instance is an unnamed value. Two instances of the same class with the same parts are the same value. An unnamed value appears inside an Event or inside another instance.
 
-**Decision.** A selection of exactly one admissible complete case from alternatives specified by its declaration. Each case binds the context, applicable Rule, and resulting Outcome together. Where the Rule already states the applicable context, that fact is not independently restated in a way that could disagree with the Rule. A result from one case cannot be combined with a Rule or context from another. A constructed Decision contains the selected case, not an independent list of alternatives or a separate selection flag.
+**A class can be used as a value.** Where a property refers to a declaration itself, and not to one case of it, the property is filled by the class. Ontok has two such properties:
 
-**Event.** The occurrence that is asserted. An Event establishes what is claimed to have happened. It is not independent proof that the occurrence happened. Its effect on work is expressed by the work that depends on it. An exact time is not universal to Events.
+- `empowersDecision` on Authority (3.8) is filled by a Decision class.
+- `onDimension` on Assessment (3.11) is filled by one of the eight dimension classes.
 
-**Interaction.** Exactly one of three complete exchanges: communication, with a sender, one or more recipients, and communicated content; responsibility transfer, with a source, a destination, and the Responsibility transferred stated once; or coordination, with at least two participants and the work coordinated. Participant positions express the direction or coordination of the exchange. The same participant may occupy more than one position when permitted by the narrowed kind. An Event may assert that an Interaction occurred; the Interaction itself does not assert occurrence.
+## 3. The classes
 
-**Value.** The worth of a subject relative to one basis, which is a Need, an Interest, or a Purpose, stated through one or more dimension-specific assessments. The subject and basis are stated once, including when several dimensions are assessed. Each assessment states exactly one of benefit, harm, or no change relative to that basis, with the detail required by its dimension. A single-dimension Value is specialized by its dimension; multidimensional Value composes such assessments without collapsing them into one quantity or restating their shared subject and basis. The direction of a change does not by itself determine its worth: the same change can benefit one basis and harm another.
+Each class is stated once, here. Every property is stated for an instance (2.6). "One or more" and "exactly one" are requirements. Where a property is filled by a domain type, the organization supplies the type (5.2).
 
-The eight dimensions specify the following distinct assessment details:
+### 3.1 Outcome
 
-- **Economic.** A financial change (money earned, saved, preserved, or made available, or its opposite), together with its monetary or stated qualitative extent.
-- **Time.** A temporal change (time saved, gained, or made available, or its opposite), together with its duration or stated temporal condition.
-- **Quality.** Exactly one of: fitness, relating a Purpose to its attainment; correctness, relating a required Rule to conformity with it; or reliability, relating a context, the Outcome expected in that context, and the observation of whether it was attained.
-- **Risk.** The adverse Outcome concerned and exactly one of: a change in its likelihood with its extent; a change in its consequence with its extent; or removal or introduction of exposure to it, with supporting evidence.
-- **Capability.** The Activity concerned, an increase or decrease in the ability to accomplish it, and evidence for that change.
-- **Human Welfare.** Exactly one of: satisfaction, with an expectation and appraisal; wellbeing, with the condition of the people concerned; safety, with a threat and protection against it; or fulfillment, with a Purpose and its attainment.
-- **Relationships.** The subject is the relationship or related parties. The assessment details are exactly one of: trust, with expected conduct and appraisal; loyalty, with a commitment and appraisal; reputation, with an audience and standing; or relationship strength, with its appraisal.
-- **Resources.** The subject is the scarce asset or material concerned. The assessment details are either availability, with the accessible extent, or preservation, with the condition retained.
+**Definition.** A resulting or intended state produced or maintained through organizational activity.
 
-Where a detail's subject or basis is already established by the enclosing Value, it is not stated again as an independent, potentially contradictory fact.
+| Property | Filled by | How many |
+| --- | --- | --- |
+| hasState | State | exactly one |
 
-**Relationships among the kinds.**
+- **State** is a constituent class: the condition that an Outcome concerns. Its content is a domain type. Ontok has no universal vocabulary of states.
+- Every Outcome has exactly one of two forms, each a subclass of Outcome:
+  - **ProducedOutcome.** The state is brought about.
+  - **MaintainedOutcome.** The state is kept holding.
+- An Outcome does not say whether it is intended or has occurred. A Purpose intends it. An Event asserts it. Both use the same Outcome, which is what allows a result to be compared with a purpose.
 
-- A requirement, which is a Rule whose force is required, is what a responsibility is and what an Authority's power to create obligations concerns.
-- Purpose is the end of a Process, a basis of worth, and the counterpart of fitness in Quality and of fulfillment in Human Welfare.
-- Activity is what a Process composes and what Capability concerns.
-- Outcome is what a Purpose composes, what an Event can assert, and what Risk regards as adverse.
-- For Relationships, the relationship being valued is the subject of the Value, stated once.
+### 3.2 Purpose
 
-## 3. Foundational kinds, constituents, positions, and domain types
+**Definition.** An intended organizational end expressed through a composition of desired outcomes.
 
-Four things are kept distinct.
+| Property | Filled by | How many |
+| --- | --- | --- |
+| composedOf | Outcome | one or more |
 
-**Foundational kinds.** The nineteen kinds in Clause 1 and the semantic relationships they require.
+- A declared Purpose states its composition (6.2): which Outcome classes are required together, where any one of several Outcome classes suffices, and where a stated number of one Outcome class is required.
+- An instance of a Purpose holds one admissible composition.
+- A Purpose has no goal other than its composition of Outcomes.
 
-**Necessary semantic constituents.** Decomposing the definitions reveals further meanings needed to express them faithfully. A necessary constituent is not another foundational kind.
+### 3.3 Activity
 
-- State: the condition that an Outcome concerns. Its content is supplied by the domain, not by a universal vocabulary of states.
-- Responsibility: a duty associated with participation. It can specify an end without prescribing a method.
-- Need: a holder and what the holder requires.
-- Interest: a holder and the holder's concern.
+**Definition.** A unit of work that transforms inputs into defined outcomes.
 
-**Positions.** Holder, sender, recipient, subject, and input are positions within relationships. A position does not by its presence justify an independent kind.
+| Property | Filled by | How many |
+| --- | --- | --- |
+| hasInput | An instance of any Ontok class, or a domain type | zero or more |
+| resultsIn | Outcome | one or more |
 
-**Domain-specific types.** Money, quantities, currencies, particular resource units, customer accounts, and similar types are constructed when modeling a particular domain. Ontok supports their precise representation and does not prescribe their existence or their structure.
+- A declared Activity lists its admissible cases. Each case fixes particular inputs together with particular Outcomes (Clause 4, rule 1). An input from one case cannot be paired with an Outcome from another.
+- An instance of an Activity is one case.
+- When an Activity depends on other work, that dependency is expressed structurally. One way is for the Activity to take as an input the Outcome of that work, or an Event asserting it.
+- Defining an Activity does not assert that it was performed.
 
-Conditions and dependencies are essential. They are expressed structurally, through the composition, constraints, and relationships of kinds. They are not promoted into additional top-level kinds.
+### 3.4 Process
 
-The mechanisms of a binding, such as primitives, constrained scalars, tuples, unions, and inheritance, express these meanings. Their presence creates no additional ontological commitment.
+**Definition.** An organized composition of activities that collectively accomplishes a purpose.
 
-### 3.1 Admission
+**Subclass of** Activity.
 
-Before a constituent type is introduced, establish what semantic distinction it represents and whether that distinction is necessary to preserve the meaning of the kind being modeled. Then determine whether it is:
+| Property | Filled by | How many |
+| --- | --- | --- |
+| composes | Activity | one or more |
+| accomplishes | Purpose | exactly one |
 
-- a general constituent required by Ontok's agreed semantics;
+- The Outcomes a Process results in are the Outcomes of the Purpose it accomplishes. They are not stated a second time.
+- A Process has no goal other than the Purpose it accomplishes.
+- A declared Process states its composition (6.2): which Activity classes are required together, and where any one of several Activity classes suffices.
+- An instance of a Process holds one admissible composition.
+- Because a Process is an Activity, a Process can compose Processes.
+- Composing Activities together does not by itself say that they run in an order or at the same time.
+
+### 3.5 Rule
+
+**Definition.** A declarative constraint or requirement governing what is valid, permitted, required, or prohibited.
+
+| Property | Filled by | How many |
+| --- | --- | --- |
+| hasContext | A domain type | exactly one |
+| hasTarget | An instance of any Ontok class, or a domain type | exactly one |
+| hasForce | One of the four fixed values: valid, permitted, required, prohibited | exactly one |
+
+- The context is where the Rule applies. The target is what it governs. The force is what it says about the target.
+
+### 3.6 Decision
+
+**Definition.** A determination that selects among possible outcomes according to applicable rules and available context.
+
+| Property | Filled by | How many |
+| --- | --- | --- |
+| appliesRule | Rule | exactly one |
+| selectsOutcome | Outcome | exactly one |
+
+- A Decision is one complete case: a context, the Rule that applies in it, and the Outcome selected. The context is the context of the applied Rule and is not stated a second time.
+- A declared Decision lists its admissible cases (Clause 4, rule 1). They are the alternatives it can select among. An instance of a Decision holds only the selected case. It holds no separate list of alternatives and no marker of which was chosen.
+- A Rule or context from one case cannot be combined with an Outcome from another.
+- A Decision selects its Outcome. It does not produce it.
+
+### 3.7 Role
+
+**Definition.** A defined set of responsibilities associated with participation in organizational work.
+
+| Property | Filled by | How many |
+| --- | --- | --- |
+| hasResponsibility | Responsibility | one or more |
+
+- **Responsibility** is a constituent class and a subclass of Rule. Its force is required, and its target is an Activity or an Outcome. A Responsibility can require an end without prescribing the Activity that achieves it.
+- A Role does not contain its occupant. A Role can be unoccupied.
+- **Participation** is a constituent class: the association of an occupant with a Role.
+
+| Property of Participation | Filled by | How many |
+| --- | --- | --- |
+| occupant | Entity | exactly one |
+| inRole | Role | exactly one |
+
+### 3.8 Authority
+
+**Definition.** The formally established permission or power to perform actions, make decisions, or create obligations.
+
+| Property | Filled by | How many |
+| --- | --- | --- |
+| heldBy | Entity | exactly one |
+| establishedBy | An instance of any Ontok class, or a domain type | exactly one |
+| permitsAction | A Rule whose force is permitted and whose target is an Activity | zero or more |
+| empowersDecision | A Decision class (2.6) | zero or more |
+| empowersObligation | A Rule whose force is required, which the holder may create | zero or more |
+
+- An Authority grants at least one thing across the last three properties.
+- What the holder may decide is the set of cases that the Decision class admits. A power to make Decisions is not a Decision that has been made, so it is filled by the class and never by an instance.
+- A power to create an obligation is not an obligation that exists.
+- Stating an Authority does not assert that the permitted action was taken, the Decision was made, or the obligation was created.
+
+### 3.9 Interaction
+
+**Definition.** An exchange between participants that communicates information, transfers responsibility, or coordinates work.
+
+Every Interaction has at least one of three forms, each a subclass of Interaction.
+
+**Communication**
+
+| Property | Filled by | How many |
+| --- | --- | --- |
+| sender | Entity | exactly one |
+| recipient | Entity | one or more |
+| content | A domain type | exactly one |
+
+**ResponsibilityTransfer**
+
+| Property | Filled by | How many |
+| --- | --- | --- |
+| source | Entity | exactly one |
+| destination | Entity | exactly one |
+| transfers | Responsibility | one or more |
+
+**Coordination**
+
+| Property | Filled by | How many |
+| --- | --- | --- |
+| participant | Entity | two or more |
+| coordinates | Activity | one or more |
+
+- A transferred Responsibility is stated once, not once for the source and again for the destination.
+- The same entity can fill more than one of these properties.
+- Defining an Interaction does not assert that it took place.
+
+### 3.10 Event
+
+**Definition.** An asserted occurrence that may trigger or affect organizational work.
+
+| Property | Filled by | How many |
+| --- | --- | --- |
+| asserts | An instance of any Ontok class or constituent class, or a domain type | exactly one |
+
+- An Event states what is claimed to have happened. It is not proof that it happened.
+- Event is the only class that asserts an occurrence.
+- An Event affects work through the work that depends on it, for example an Activity that takes the Event as an input.
+- Ontok does not require every Event to carry an exact time.
+
+### 3.11 Value
+
+**Definition.** The worth or significance of something relative to a need, interest, or purpose, expressed through one or more dimensions of benefit or harm.
+
+| Property | Filled by | How many |
+| --- | --- | --- |
+| hasSubject | An instance of any Ontok class, or a domain type | exactly one |
+| relativeTo | Need, Interest, or Purpose | exactly one |
+| hasAssessment | Assessment | one or more |
+
+- The subject is what is valued. What it is relative to is its basis.
+- **Need** is a constituent class: a holder and the State the holder requires.
+- **Interest** is a constituent class: a holder and the holder's concern.
+- **Assessment** is a constituent class: one finding on one dimension.
+
+| Property of Need | Filled by | How many |
+| --- | --- | --- |
+| holder | Entity | exactly one |
+| requires | State | exactly one |
+
+| Property of Interest | Filled by | How many |
+| --- | --- | --- |
+| holder | Entity | exactly one |
+| concern | An instance of any Ontok class, or a domain type | exactly one |
+
+| Property of Assessment | Filled by | How many |
+| --- | --- | --- |
+| onDimension | One of the eight dimension classes (2.6) | exactly one |
+| finds | One of the three fixed values: benefit, harm, no change | exactly one |
+| onFacet | A facet of that dimension, where the dimension has facets (3.12). Each facet is a fixed value. | exactly one where facets exist |
+| concerns | The Ontok class that the dimension or facet refers to (3.12) | exactly one where 3.12 names one |
+
+- Benefit and harm are determined relative to the basis. The direction of a change is not its worth: the same change can benefit one basis and harm another.
+- The subject and the basis are stated once for the Value, however many dimensions are assessed.
+- Assessments on several dimensions are kept as separate Assessments. They are not combined into one quantity.
+- An Assessment can carry a measure of a domain type, such as an amount of money or a duration. Ontok does not prescribe it.
+- Where what an Assessment concerns is already the subject or the basis of its Value, it is not stated a second time.
+
+### 3.12 The eight dimensions
+
+Each dimension is a subclass of Value: a Value all of whose Assessments are on that dimension. A Value with Assessments on more than one dimension is a Value and is none of the eight.
+
+Each dimension is stated once. The eight subclasses are themselves the values of `onDimension`; there is no second list of dimension names.
+
+Each definition is worded as the benefit on that dimension. An Assessment on the dimension can find benefit, harm, or no change.
+
+| Dimension | Definition | Facets | Concerns |
+| --- | --- | --- | --- |
+| Economic | Money earned, saved, preserved, or made available. | none | nothing in Ontok |
+| Time | Time saved, gained, or made available. | none | nothing in Ontok |
+| Quality | Fitness for purpose, correctness, and reliability. | fitness, correctness, reliability | fitness: a Purpose. correctness: a Rule whose force is required. reliability: an Outcome that is expected. |
+| Risk | Reduced exposure to uncertain adverse outcomes. | none | the adverse Outcome |
+| Capability | Increased ability to accomplish something. | none | the Activity to be accomplished |
+| Human Welfare | Satisfaction, wellbeing, safety, and fulfillment. | satisfaction, wellbeing, safety, fulfillment | fulfillment: a Purpose. The other facets: nothing in Ontok. |
+| Relationships | Trust, loyalty, reputation, and strength of relationships. | trust, loyalty, reputation, strength | nothing in Ontok |
+| Resources | Availability and preservation of scarce assets or materials. | availability, preservation | nothing in Ontok |
+
+- For Relationships, the subject of the Value is the relationship or the related parties.
+- For Resources, the subject of the Value is the scarce asset or material.
+
+## 4. Rules of construction
+
+The meaning of a model is established bottom-up, through its constituents, relationships, permissible alternatives, and constraints.
+
+1. Things that are required together are stated together. Alternatives are stated as alternatives, and each alternative is a complete case. A declaration lists its cases as exclusive alternatives, an instance is exactly one of them, and a part of one case cannot be combined with a part of another.
+2. A fact is stated in one place. Where two statements would have to agree, only one of them exists.
+3. An invalid combination is excluded by how the classes are built. Constraints are placed on the constituents and are not left to a later check.
+4. Describing something does not assert that it happened. Only an Event asserts an occurrence, and an Event is a claim, not proof.
+5. Entities carry identity. A class is named and is not a particular thing. Every other instance is an unnamed value (2.6). Change over time is the record of Events.
+
+Conditions and dependencies are expressed through these rules: by composition, by constraints, and by the properties between classes. They are not additional classes.
+
+## 5. What is not an Ontok class
+
+| Category | What it is | Examples |
+| --- | --- | --- |
+| Constituent class | Needed to state the properties of the nineteen defined classes. Not one of them. | State, Responsibility, Participation, Need, Interest, Assessment, and the forms of Outcome and Interaction |
+| Position | A place within a relationship. In this document every position is a property. A position does not justify a class of its own. | holder, occupant, sender, recipient, source, destination, participant, subject, input |
+| Domain type | Supplied by the organization. Ontok supports its precise representation and does not prescribe its existence or its structure. | money, quantities, currencies, resource units, the content of a State, the content of a Communication |
+| Entity | A domain type whose instances have identity. Entities fill the positions of those who act and hold. | people, programs, teams, departments, customers, accounts |
+
+### 5.1 Entity
+
+Ontok declares one extension class, Entity. It has no properties. An organization declares its own entity classes as subclasses of it. Every entity is named. Entity is not one of the nineteen defined classes and is not a constituent class: Ontok says nothing about what an entity is beyond that it has identity.
+
+### 5.2 Open ranges
+
+Where Clause 3 says a property is filled by a domain type, or by an instance of any Ontok class or a domain type, Ontok leaves the range open.
+
+- Every value that fills an open range carries an explicit type: a class, or for a single value a named datatype that states its meaning and its constraints. A value with no stated type is invalid.
+- A declaration closes every open range it uses (6.2).
+
+### 5.3 Admission
+
+Before a constituent class is introduced, establish what distinction it represents and whether that distinction is necessary to preserve the meaning of the class being modeled. Then determine whether it is:
+
+- a general constituent required by Ontok's agreed definitions;
 - a specialization or composition of existing constituents;
-- a domain-specific type needed for a particular model;
-- an implementation mechanism that creates no new ontological meaning.
+- a domain type needed for a particular model;
+- a mechanism of a binding that creates no new meaning.
 
-A type does not join Ontok's universal vocabulary because it was useful in an example. A necessary distinction is not eliminated because it can be implemented with a primitive or another type.
+A type does not join Ontok because it was useful in an example. A necessary distinction is not removed because a binding could implement it with a primitive or another type.
 
-## 4. Narrowing
+## 6. Narrowing
+
+### 6.1 Definition
+
+An organization extends Ontok by defining subclasses of Ontok's classes and restricting their properties. Ontok calls this narrowing. A class defined this way is a declaration (2.6).
 
 Narrowing is the specialization of an existing kind by restricting its permissible constituents, types, cardinalities, relationships, or alternatives without changing the underlying meaning of the kind.
 
-A narrowed kind admits a subset of the valid constructions admitted by its parent. Anything valid as the narrowed kind is valid as its parent. A narrowed kind can require additional constituents and remain valid under its parent: the requirement is semantic substitutability, not an identical layout.
+- A narrowed class admits a subset of what its parent admits. Anything valid as the narrowed class is valid as its parent.
+- A narrowed class can require additional constituents and remain valid as its parent. The requirement is that it can stand wherever the parent is expected, not that it has an identical layout.
+- A narrowed class can become as specific to a business or a domain as needed without introducing another root class.
+- Narrowing is a relationship between classes. Inheritance, typed composition, and constrained unions are mechanisms a binding uses to express it.
 
-A narrowed kind can become increasingly specific to a business or a domain without introducing another foundational kind.
+### 6.2 What a declaration states
 
-Narrowing is an ontological relationship. Inheritance, typed composition, and constrained unions are mechanisms a binding uses to express it.
+A declaration states its parent class and its restrictions. Each restriction is one of five kinds.
 
-## 5. Valid construction
+| Restriction | What it says | Example |
+| --- | --- | --- |
+| Type | Which class or classes can fill a property. This closes an open range or replaces a class with one of its subclasses. | The target of this Rule is the Activity "issue refund". |
+| Required member | At least one value of a given class fills a property. Several required members on one property are required together. | This Purpose is composed of "refund issued" and "customer notified". |
+| Alternative | Any one of several classes suffices at a position. | This Purpose is composed of either "refund issued" or "replacement shipped". |
+| Number | How many values of a given class fill a property. | This Purpose is composed of between two and five "reference checked" Outcomes. |
+| Case | Which combinations of values across properties are admissible, listed as exclusive cases. | This Decision applies the refund policy and selects "refund issued", or applies the fraud policy and selects "refund declined". |
 
-The meaning of a model is established bottom-up, through its constituents, relationships, permissible alternatives, and constraints. Its valid construction establishes its structural semantics.
+A declaration can also add a property of its own.
 
-- **Required together, or alternative.** Constituents that are required together are stated together. Legitimate alternatives are stated as alternatives, each a complete case.
-- **Nothing is said twice.** If two statements would have to agree, one of them is removed.
-- **A wrong combination has no form.** An invalid combination is excluded by how things are built. Constraints are placed on the constituents and are not deferred to a later check.
-- **Declaring is not doing, and asserting is not proving.** A defined Activity has not been performed. A recorded Event is a claim about the world. A stated Authority is a claim that a permission or power is held.
-- **Identity belongs to particulars, and time belongs to the record.** A person, a program, and the thing being worked on carry identity. Definitions do not. Change is the history of what was recorded.
+### 6.3 What a declaration inherits
 
-## 6. Bindings
+Every requirement on the parent class continues to apply to every instance of the declaration. A declaration can tighten a requirement and cannot loosen one. This is what makes an instance of the declaration valid as its parent.
 
-Ontok defines the semantics. A binding expresses them in a particular language or representation, and no binding redefines them.
+## 7. Decisions recorded in this document
+
+Each of these was an open question. The decision is stated in the clause it belongs to. The reason is stated here.
+
+| Decision | Reason |
+| --- | --- |
+| A maintained Outcome is not required to state an extent. | The definition of Outcome says a state is maintained. It says nothing of an extent. An organization can require one by narrowing. |
+| An Authority can grant more than one thing. | The definition lists three things an Authority can be a permission or power to do and does not limit an Authority to one. |
+| The Activities a Process composes are not its inputs. | The definition says a Process is a composition of Activities. Treating them as inputs was one way of representing that, not part of the meaning. A Process still has inputs, as every Activity does. |
+| Dependencies between Activities are not restricted to inputs. | Dependencies must be expressed structurally. Inputs are one structural expression. The definitions do not rule out others. |
+| An Activity results in Outcomes, not in a Purpose. | The definition says "defined outcomes". A Process reaches its Purpose through the accomplishes property, and its Outcomes are that Purpose's Outcomes. |
+| A Decision has no context property of its own. | Its context is the context of the Rule it applies. A second statement of it could disagree with the first. |
+| The three forms of Interaction are not exclusive. | The definition lists what an exchange does. Nothing in it prevents one exchange from both communicating and transferring a responsibility. |
+| The two forms of Outcome are exclusive. | An Outcome is one state together with one way it relates to work. A state that is produced and then maintained is two Outcomes with the same State. |
+| An Assessment names a facet only on dimensions whose definition lists distinct things. | Quality, Human Welfare, Relationships, and Resources each name several different things to assess. Economic and Time each name several ways of gaining one thing. |
+| Ontok prescribes no measure, evidence, or appraisal on an Assessment. | The eight definitions do not require them. Money and quantities are domain types. |
+| Positions for those who act are filled by entities, which the organization supplies. | The definitions speak of participants and holders and do not define them. A Role's occupant can be a person or a program. |
+| An organization's declarations are classes, not instances. | Narrowing is defined as specializing a kind, and the alternatives of a Decision belong to its type definition. A refund policy that was an instance could not be narrowed further and could not carry alternatives. |
+| Only classes and entities are named. Every other instance is an unnamed value. | Identity belongs to particulars. A definition is not a particular, and an instance of a definition has no identity apart from its parts. |
+| Composition structure is stated by the declaration, as restrictions on one property. | Narrowing restricts constituents, cardinalities, and alternatives, which are exactly the three distinctions a composition makes. A separate structure would state them a second time. |
+| There is no Case class. | A case is an instance. The alternatives are the cases a declaration admits, so a class for cases would be a second list that could contradict the selection. |
+| A power to decide is filled by a Decision class. | A Decision instance is a selection that has been made. What a holder may decide is the set of admissible cases, and that set is the class. |
+| Every fixed value is named. None is a plain string. | A position filled by an unnamed string has a meaning nobody stated. |
+| A dimension is both a subclass of Value and the value of `onDimension`. | Two names for one dimension would be one fact stated twice. |
+| Entity is a declared extension class and other domain types are not. | "Has identity" is a requirement Ontok places on those who act and hold, so it needs a class to place it on. Ontok requires nothing of other domain types except that their type is stated. |
+| A value in an open range must carry an explicit type, and a declaration must close the range. | An untyped value has no stated meaning, and a declaration is where meaning is stated. |
+| A declaration's restrictions are stated in the constraint shapes only. | An invalid combination must be rejected, and only the shapes reject. Stating a restriction in the ontology as well would state it twice. |
+| Names are permanent identifiers independent of any organization's domain. | Ontok is a shared, open form whose identities must not depend on an implementation or on who hosts it. |
+
+## 8. The formal ontology and bindings
+
+### 8.1 Names
+
+Every class, property, and fixed value in this document has a permanent name in the namespace `https://w3id.org/ontok#`, written with the prefix `ontok:`. The name is the word used in this document: `ontok:Outcome`, `ontok:composedOf`, `ontok:required`.
+
+An organization names its declarations and its entities in a namespace of its own.
+
+### 8.2 The formal ontology
+
+The formal ontology is written in OWL. It states:
+
+- every class in this document, with its definition;
+- every subclass relationship;
+- every property, with the class it belongs to and what fills it, leaving open ranges open;
+- every fixed value, as a named individual;
+- the extension class Entity.
+
+### 8.3 The constraint shapes
+
+The constraint shapes are written in SHACL. They state:
+
+- every "exactly one", "one or more", "two or more", and "at least one";
+- every closed set of fixed values;
+- every restricted range, such as a Rule whose force is permitted and whose target is an Activity;
+- that every Outcome has exactly one of its two forms, and every Interaction at least one of its three;
+- that every entity is named and every value in an open range carries an explicit type.
+
+### 8.4 An organization's declarations
+
+An organization states a declaration in the same two parts. The ontology holds the declaration's name and its parent class. The shapes hold every one of its restrictions (6.2). No restriction is stated in both.
+
+The shapes of a parent class apply to every instance of its subclasses, which enforces 6.3.
+
+### 8.5 Bindings
+
+- A binding expresses Ontok in a programming language or a data format.
+- A binding conforms when every class, property, and constraint in it traces to this document, and the same valid and invalid examples give the same result in the binding and under the constraint shapes.
+- Neither the formal ontology, the shapes, nor a binding adds a class, a property, or a constraint that this document does not state.
