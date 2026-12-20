@@ -84,7 +84,16 @@ All instances use IRIs. Declare every domain class in a classification chain as 
 
 A Relationship IRI serves as a class of Propositions and as a subject of signature declarations. A Proposition's type identifies its applied Relationship. Follow the superclass chain to recover the signature. A Proposition may also have additional compatible types. The Position IRI itself is the predicate. On a narrower Relationship it specifies a restriction. On a Proposition it supplies a referent. On any other subject its use is invalid.
 
-Use classification, the indicated structural predicates and Position edges for this representation. Labels, comments and SKOS definitions are permitted annotations. Restriction matching in §2 is part of interpretation, independent of whether an RDF reasoner materializes narrower types.
+Restriction matching in §2 is part of interpretation, independent of whether an RDF reasoner materializes narrower types.
+
+### 4.1 Graph closure
+
+These requirements apply to every triple in the exchange, including descriptions of subjects that never occupy a Position.
+
+- Every object of `rdf:type` must be a declared Kind. This includes Relationships through their specialization of Kind.
+- The only permitted predicates are `rdf:type`, `rdfs:subClassOf`, the four structural predicates `o:valueKind`, `o:content`, `o:position` and `o:accepts`, the annotations `rdfs:label`, `rdfs:comment` and `skos:definition`, and declared Positions used in an application or narrowing of their owning Relationship.
+
+Only exact triples in the [authoritative vocabulary](../ontology/primitives.ttl) are exempt from these two requirements. Compare the subject, predicate and object by RDF term identity. No namespace, subject or asserted type grants an exemption to another triple. This includes additional statements about the ontology header and the vocabulary's own terms.
 
 ## 5. Conformance
 
@@ -132,6 +141,8 @@ The prefixes ending in a bare colon in the data stand for full canonical IRIs. T
 @prefix o: <https://w3id.org/ontok/core#> .
 @prefix x: <https://example.org/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix dct: <http://purl.org/dc/terms/> .
 @prefix t: <https://example.org/test/> .
 @prefix s: <https://w3id.org/ontok/core/shapes#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
@@ -274,7 +285,19 @@ t:foreignPosition t:input t:signature, t:one, t:reports, t:foreignPosition ;
 t:unknownProperty t:input t:signature, t:unknownProperty ;
     t:reject s:ReservedTerm .
 t:unknownExtraKind t:input t:signature, t:one, t:unknownExtraKind ;
-    t:reject s:OccupantKind .
+    t:reject s:DeclaredType .
+t:undeclaredType t:input t:signature, t:undeclaredType ;
+    t:reject s:DeclaredType .
+t:bareTriple t:input t:signature, t:bareTriple ;
+    t:reject s:ClosedGraph .
+t:selfDeclaredOntology t:input t:signature, t:selfDeclaredOntology ;
+    t:reject s:ClosedGraph .
+t:arbitraryOWLType t:input t:arbitraryOWLType ;
+    t:reject s:DeclaredType .
+t:coreTermPredicate t:input t:coreTermPredicate ;
+    t:reject s:ClosedGraph .
+t:headerPredicate t:input t:headerPredicate ;
+    t:reject s:ClosedGraph .
 t:reservedRole t:input t:reservedRole ;
     t:reject s:DomainName .
 t:reservedAddress t:input t:reservedAddress ;
@@ -580,6 +603,30 @@ t:unknownProperty {
 
 t:unknownExtraKind {
     x:A a x:Undeclared .
+}
+
+t:undeclaredType {
+    x:Z a x:Nothing .
+}
+
+t:bareTriple {
+    x:A x:approved x:R7 .
+}
+
+t:selfDeclaredOntology {
+    x:A a owl:Ontology ; x:approved x:R7 .
+}
+
+t:arbitraryOWLType {
+    x:Z a owl:Class .
+}
+
+t:coreTermPredicate {
+    o:valueKind rdfs:range o:Entity .
+}
+
+t:headerPredicate {
+    <https://w3id.org/ontok/core> dct:title "Ontok · The seven primitives" .
 }
 
 t:reservedRole {

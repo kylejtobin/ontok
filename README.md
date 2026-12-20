@@ -36,6 +36,8 @@ Every complete approval involving R7 matches, including those described before t
 
 The graph distinguishes matching content from evidence that an approval took place. Establishing truth and governing work fall outside this draft.
 
+[Graph closure](rfc/primitives.md#41-graph-closure) applies to the entire exchange. Every domain classification names a declared Kind, and every domain connection uses a declared Position. A bare edge from a person to a request would lose the approval's identity.
+
 ## Read and verify
 
 - [The specification](rfc/primitives.md) defines composition, narrowing and canonical interchange addresses.

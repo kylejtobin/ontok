@@ -8,6 +8,8 @@
 s:Prefixes
     sh:declare [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] ,
                [ sh:prefix "o" ; sh:namespace "https://w3id.org/ontok/core#"^^xsd:anyURI ] ,
+               [ sh:prefix "owl" ; sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ] ,
+               [ sh:prefix "dct" ; sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ] ,
                [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ,
                [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] ,
                [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] .
@@ -412,19 +414,52 @@ s:ReservedAddress a sh:SPARQLConstraint ;
         }
     """ .
 
-# Every explicitly named occupant class must have a declaration of its own.
-s:Position sh:sparql s:OccupantKind .
-s:OccupantKind a sh:SPARQLConstraint ;
+# The data graph is a union. Match only the exact declarations from primitives.ttl
+# that would otherwise fail closure. Never trust a type asserted by the data.
+s:Vocabulary sh:sparql s:DeclaredType .
+s:DeclaredType a sh:SPARQLConstraint ;
     sh:prefixes s:Prefixes ;
-    sh:message "Each domain type of an occupant must be declared as a Kind." ;
+    sh:message "The class {?value} used to classify {?node} must be a declared Kind." ;
     sh:select """
-        SELECT DISTINCT $this ?value WHERE {
-            ?subject $this ?item .
-            ?item rdf:type ?value .
-            FILTER (?value NOT IN (<http://www.w3.org/2002/07/owl#Class>,
-                                   <http://www.w3.org/2002/07/owl#ObjectProperty>,
-                                   <http://www.w3.org/2002/07/owl#NamedIndividual>,
-                                   rdfs:Class, rdf:Property))
+        SELECT DISTINCT $this ?node ?value WHERE {
+            ?node rdf:type ?value .
             FILTER NOT EXISTS { ?value rdf:type/rdfs:subClassOf* o:Kind }
+            FILTER (!(
+                (?node = <https://w3id.org/ontok/core> && sameTerm(?value, owl:Ontology)) ||
+                (?node IN (o:Entity, o:Value, o:Occurrence, o:Kind, o:Relationship,
+                           o:Position, o:Proposition) && sameTerm(?value, owl:Class)) ||
+                (?node IN (o:valueKind, o:position, o:accepts) && sameTerm(?value, owl:ObjectProperty)) ||
+                (?node = o:content && sameTerm(?value, owl:DatatypeProperty))
+            ))
+        }
+    """ .
+
+# s:Owner checks the use of each declared Position against its Relationship.
+s:Vocabulary sh:sparql s:ClosedGraph .
+s:ClosedGraph a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "The predicate {?path} on {?node} must be structural, an allowed annotation or a declared Position." ;
+    sh:select """
+        SELECT $this ?node ?path ?value WHERE {
+            ?node ?path ?value .
+            FILTER (?path NOT IN (rdf:type, rdfs:subClassOf, rdfs:label, rdfs:comment,
+                                  skos:definition, o:valueKind, o:content, o:position, o:accepts))
+            FILTER NOT EXISTS { ?path rdf:type/rdfs:subClassOf* o:Position }
+            FILTER (!(
+                (?path = rdfs:domain && (
+                    (?node IN (o:valueKind, o:content) && sameTerm(?value, o:Value)) ||
+                    (?node = o:position && sameTerm(?value, o:Relationship)) ||
+                    (?node = o:accepts && sameTerm(?value, o:Position))
+                )) ||
+                (?path = rdfs:range && (
+                    (?node IN (o:valueKind, o:accepts) && sameTerm(?value, o:Kind)) ||
+                    (?node = o:content && sameTerm(?value, xsd:string)) ||
+                    (?node = o:position && sameTerm(?value, o:Position))
+                )) ||
+                (?node = <https://w3id.org/ontok/core> && (
+                    (?path = dct:title && sameTerm(?value, "Ontok · The seven primitives"@en)) ||
+                    (?path = dct:license && sameTerm(?value, <https://www.apache.org/licenses/LICENSE-2.0>))
+                ))
+            ))
         }
     """ .
