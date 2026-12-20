@@ -1,0 +1,202 @@
+@prefix o:    <https://w3id.org/ontok/core#> .
+@prefix s:    <https://w3id.org/ontok/core/shapes#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Validate the vocabulary, domain declarations and instance data together.
+s:Prefixes
+    sh:declare [ sh:prefix "o" ; sh:namespace "https://w3id.org/ontok/core#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ,
+               [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] .
+
+s:Entity a sh:NodeShape ;
+    sh:targetClass o:Entity ;
+    sh:nodeKind sh:IRI .
+
+s:Occurrence a sh:NodeShape ;
+    sh:targetClass o:Occurrence ;
+    sh:nodeKind sh:IRI .
+
+s:Kind a sh:NodeShape ;
+    sh:targetClass o:Kind ;
+    sh:nodeKind sh:IRI ;
+    sh:sparql [
+        sh:prefixes s:Prefixes ;
+        sh:message "A domain kind must specialize a primitive form." ;
+        sh:select """
+            SELECT $this WHERE {
+                FILTER NOT EXISTS {
+                    $this rdfs:subClassOf* ?form .
+                    FILTER (?form IN (o:Entity, o:Value, o:Occurrence, o:Kind,
+                                      o:Relationship, o:Position, o:Proposition))
+                }
+            }
+        """
+    ] .
+
+s:Value a sh:NodeShape ;
+    sh:targetClass o:Value ;
+    sh:targetSubjectsOf o:valueKind, o:content ;
+    sh:class o:Value ;
+    sh:nodeKind sh:IRI ;
+    sh:property [
+        sh:path o:valueKind ; sh:class o:Kind ;
+        sh:minCount 1 ; sh:maxCount 1
+    ] , [
+        sh:path o:content ; sh:datatype xsd:string ;
+        sh:minCount 1 ; sh:maxCount 1
+    ] ;
+    sh:sparql [
+        sh:prefixes s:Prefixes ;
+        sh:message "The value must instantiate its defining kind, which must specialize Value." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this o:valueKind ?value .
+                FILTER NOT EXISTS {
+                    $this rdf:type/rdfs:subClassOf* ?value .
+                    ?value rdfs:subClassOf* o:Value .
+                }
+            }
+        """
+    ] , [
+        sh:prefixes s:Prefixes ;
+        sh:message "Use one address for the same defining kind and canonical content." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this o:valueKind ?kind ; o:content ?lexical .
+                ?value o:valueKind ?kind ; o:content ?lexical .
+                FILTER (!sameTerm($this, ?value))
+            }
+        """
+    ] .
+
+s:Relationship a sh:NodeShape ;
+    sh:targetClass o:Relationship ;
+    sh:targetSubjectsOf o:position ;
+    sh:class o:Relationship ;
+    sh:nodeKind sh:IRI ;
+    sh:property [
+        sh:path o:position ; sh:minCount 1 ; sh:class o:Position
+    ] .
+
+s:Position a sh:NodeShape ;
+    sh:targetClass o:Position ;
+    sh:targetSubjectsOf o:accepts ;
+    sh:class o:Position ;
+    sh:nodeKind sh:IRI ;
+    sh:property [
+        sh:path o:accepts ; sh:class o:Kind ;
+        sh:minCount 1 ; sh:maxCount 1
+    ] , [
+        sh:path [ sh:inversePath o:position ] ; sh:class o:Relationship ;
+        sh:minCount 1 ; sh:maxCount 1
+    ] ;
+    sh:sparql [
+        sh:prefixes s:Prefixes ;
+        sh:message "A position predicate belongs only on propositions applying its owner." ;
+        sh:select """
+            SELECT DISTINCT $this ?value WHERE {
+                ?value $this ?occupant .
+                FILTER NOT EXISTS {
+                    ?value rdf:type/rdfs:subClassOf* o:Proposition ;
+                           o:relationship/o:position $this .
+                }
+            }
+        """
+    ] .
+
+s:Proposition a sh:NodeShape ;
+    sh:targetClass o:Proposition ;
+    sh:targetSubjectsOf o:relationship ;
+    sh:class o:Proposition ;
+    sh:nodeKind sh:IRI ;
+    sh:property [
+        sh:path o:relationship ; sh:class o:Relationship ;
+        sh:minCount 1 ; sh:maxCount 1
+    ] ;
+    sh:sparql [
+        sh:prefixes s:Prefixes ;
+        sh:message "A declared position has no occupant." ;
+        sh:select """
+            SELECT $this ?path WHERE {
+                $this o:relationship/o:position ?path .
+                FILTER NOT EXISTS { $this ?path ?occupant }
+            }
+        """
+    ] , [
+        sh:prefixes s:Prefixes ;
+        sh:message "A position has more than one occupant." ;
+        sh:select """
+            SELECT DISTINCT $this ?path WHERE {
+                $this o:relationship/o:position ?path ; ?path ?left, ?right .
+                FILTER (!sameTerm(?left, ?right))
+            }
+        """
+    ] , [
+        sh:prefixes s:Prefixes ;
+        sh:message "The occupant must be an IRI of the kind accepted in this position." ;
+        sh:select """
+            SELECT $this ?path ?value WHERE {
+                $this o:relationship/o:position ?path ; ?path ?value .
+                ?path o:accepts ?kind .
+                FILTER (!isIRI(?value) ||
+                        NOT EXISTS { ?value rdf:type/rdfs:subClassOf* ?kind })
+            }
+        """
+    ] , [
+        sh:prefixes s:Prefixes ;
+        sh:message "The applied relationship does not declare this position." ;
+        sh:select """
+            SELECT $this ?path ?value WHERE {
+                $this ?path ?value .
+                FILTER (?path NOT IN (rdf:type, o:relationship, rdfs:label,
+                                      rdfs:comment, skos:definition))
+                FILTER NOT EXISTS { $this o:relationship/o:position ?path }
+            }
+        """
+    ] , [
+        sh:prefixes s:Prefixes ;
+        sh:message "Use one address for the same relationship and named occupants." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this o:relationship ?rel .
+                ?value o:relationship ?rel .
+                FILTER (!sameTerm($this, ?value))
+                FILTER NOT EXISTS {
+                    ?rel o:position ?slot .
+                    $this ?slot ?item .
+                    FILTER NOT EXISTS { ?value ?slot ?item }
+                }
+            }
+        """
+    ] .
+
+# Catch misspelled core terms even when no class target would select them.
+s:Vocabulary a sh:NodeShape ;
+    sh:targetNode o:Kind ;
+    sh:sparql [
+        sh:prefixes s:Prefixes ;
+        sh:message "This IRI is outside the declared Ontok vocabulary." ;
+        sh:select """
+            SELECT DISTINCT $this ?value WHERE {
+                { ?value ?p ?object } UNION { ?subject ?value ?object }
+                UNION { ?subject ?p ?value }
+                FILTER (isIRI(?value) && STRSTARTS(STR(?value), STR(o:)) &&
+                    ?value NOT IN (o:Entity, o:Value, o:Occurrence, o:Kind,
+                                   o:Relationship, o:Position, o:Proposition,
+                                   o:valueKind, o:content, o:position, o:accepts, o:relationship))
+            }
+        """
+    ] .
+
+s:Position sh:sparql [
+    sh:prefixes s:Prefixes ;
+    sh:message "A position needs a domain IRI distinct from structural and annotation predicates." ;
+    sh:select """
+        SELECT $this WHERE {
+            FILTER (STRSTARTS(STR($this), STR(o:)) ||
+                    $this IN (rdf:type, rdfs:subClassOf, rdfs:label, rdfs:comment, skos:definition))
+        }
+    """
+] .

@@ -1,9 +1,17 @@
-# AGENTS.md
+# Contributing to Ontok
 
-## What is Ontok?
+Ontok gives an organization a shared language for knowledge and work. This branch establishes only Entity, Value, Occurrence, Kind, Relationship, Position and Proposition.
 
-Ontok exists so that an organization's work has one stated meaning, and the work is done from it.
+## Authority
 
-It is a core ontology for an organization, published as an OWL 2 ontology with SHACL shapes. An organization extends it with classes for its own work and data, so that both are described in one ontology that people, software, and agents interpret the same way.
+Change [the specification](rfc/primitives.md) first. Preserve its independence from any execution framework. Carry each change into the [OWL vocabulary](ontology/primitives.ttl) and [SHACL shapes](ontology/primitives.shapes.ttl). Keep the [introduction](README.md) consistent with the scope of this draft.
 
-`rfc/ontok.md` is normative. A change is made there first, then in `ontology/ontok.ttl` and `ontology/ontok.shapes.ttl`, then in the examples. `uv run ontology/check.py` must pass.
+Keep the seven files in this branch. Run experiments outside the tracked tree. Leave implementation code, scenarios, tooling preferences and publication machinery outside the foundation.
+
+## Review standard
+
+Identify the two meanings that a proposed change must distinguish. Test whether the existing primitives can already express that distinction. A useful application of a primitive does not by itself justify another primitive.
+
+Before submitting a change, parse both Turtle files, compare the seven class definitions to the specification and validate the vocabulary together with temporary domain data. Use SHACL Core and SHACL-SPARQL without additional inference.
+
+Verify that position order is immaterial, changing an occupant changes the proposition, and one referent can fill several positions. Test nested propositions, independent occurrences, shared values, and rejected missing, foreign, multiply filled or mistyped positions. Keep claims about truth separate from structural validation.

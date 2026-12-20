@@ -1,0 +1,71 @@
+@prefix o:    <https://w3id.org/ontok/core#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+<https://w3id.org/ontok/core> a owl:Ontology ;
+    dct:title "Ontok · The seven primitives"@en ;
+    dct:license <https://www.apache.org/licenses/LICENSE-2.0> ;
+    rdfs:comment "Draft. The normative definitions are in rfc/primitives.md."@en .
+
+# Each form can be named as the kind accepted by a position.
+o:Entity a owl:Class, o:Kind ;
+    rdfs:label "Entity"@en ;
+    skos:definition "A subject whose identity persists through changes in its characteristics and relationships."@en .
+
+o:Value a owl:Class, o:Kind ;
+    rdfs:label "Value"@en ;
+    skos:definition "Content whose identity is determined by its defining kind and canonical content."@en .
+
+o:Occurrence a owl:Class, o:Kind ;
+    rdfs:label "Occurrence"@en ;
+    skos:definition "A particular happening with an identity independent of any observation, description or report of it."@en .
+
+o:Kind a owl:Class, o:Kind ;
+    rdfs:label "Kind"@en ;
+    skos:definition "A classification defining the characteristics and relationships shared by its instances."@en .
+
+o:Relationship a owl:Class, o:Kind ;
+    rdfs:label "Relationship"@en ;
+    skos:definition "A defined connection among subjects with named positions and rules governing what may occupy them."@en .
+
+o:Position a owl:Class, o:Kind ;
+    rdfs:label "Position"@en ;
+    skos:definition "A named place within a relationship specifying how a participant contributes to its meaning and which kind may occupy it."@en .
+
+o:Proposition a owl:Class, o:Kind ;
+    rdfs:label "Proposition"@en ;
+    skos:definition "Complete content capable of being true or false independently of whether anyone asserts, believes or desires it."@en .
+
+# Structural predicates. Each position supplies its own predicate in data.
+o:valueKind a owl:ObjectProperty ;
+    rdfs:label "defining kind"@en ;
+    skos:definition "Identifies the kind that determines the normalization and equality of a value."@en ;
+    rdfs:domain o:Value ;
+    rdfs:range o:Kind .
+
+o:content a owl:DatatypeProperty ;
+    rdfs:label "canonical content"@en ;
+    skos:definition "Gives the canonical lexical content of a value within its defining kind."@en ;
+    rdfs:domain o:Value ;
+    rdfs:range xsd:string .
+
+o:position a owl:ObjectProperty ;
+    rdfs:label "position"@en ;
+    skos:definition "Declares a named place in the signature of a relationship."@en ;
+    rdfs:domain o:Relationship ;
+    rdfs:range o:Position .
+
+o:accepts a owl:ObjectProperty ;
+    rdfs:label "accepts"@en ;
+    skos:definition "Identifies the kind of referent admissible in this position."@en ;
+    rdfs:domain o:Position ;
+    rdfs:range o:Kind .
+
+o:relationship a owl:ObjectProperty ;
+    rdfs:label "relationship"@en ;
+    skos:definition "Identifies the relationship applied by this proposition."@en ;
+    rdfs:domain o:Proposition ;
+    rdfs:range o:Relationship .
