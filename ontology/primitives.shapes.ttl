@@ -1,3 +1,4 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix o:    <https://w3id.org/ontok/core#> .
 @prefix s:    <https://w3id.org/ontok/core/shapes#> .
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
@@ -5,7 +6,8 @@
 
 # Validate the vocabulary, domain declarations and instance data together.
 s:Prefixes
-    sh:declare [ sh:prefix "o" ; sh:namespace "https://w3id.org/ontok/core#"^^xsd:anyURI ] ,
+    sh:declare [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] ,
+               [ sh:prefix "o" ; sh:namespace "https://w3id.org/ontok/core#"^^xsd:anyURI ] ,
                [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ,
                [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] ,
                [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] .
@@ -18,22 +20,46 @@ s:Occurrence a sh:NodeShape ;
     sh:targetClass o:Occurrence ;
     sh:nodeKind sh:IRI .
 
+# Reject undeclared classes even when a transitive path reaches a valid Kind.
 s:Kind a sh:NodeShape ;
     sh:targetClass o:Kind ;
-    sh:nodeKind sh:IRI ;
-    sh:sparql [
-        sh:prefixes s:Prefixes ;
-        sh:message "A domain kind must specialize a primitive form." ;
-        sh:select """
-            SELECT $this WHERE {
-                FILTER NOT EXISTS {
-                    $this rdfs:subClassOf* ?form .
-                    FILTER (?form IN (o:Entity, o:Value, o:Occurrence, o:Kind,
-                                      o:Relationship, o:Position, o:Proposition))
-                }
+    sh:targetSubjectsOf rdfs:subClassOf ;
+    sh:targetObjectsOf rdfs:subClassOf ;
+    sh:class o:Kind ;
+    sh:nodeKind sh:IRI .
+
+s:Kind sh:sparql s:GroundedKind .
+s:GroundedKind a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "A domain kind must specialize a primitive form." ;
+    sh:select """
+        SELECT $this WHERE {
+            FILTER NOT EXISTS {
+                $this rdfs:subClassOf* ?form .
+                FILTER (?form IN (o:Entity, o:Value, o:Occurrence, o:Kind,
+                                  o:Relationship, o:Position, o:Proposition))
             }
-        """
-    ] .
+        }
+    """ .
+
+s:Kind sh:sparql s:KindCycle .
+s:KindCycle a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "A kind cannot specialize itself, even indirectly." ;
+    sh:select """
+        SELECT $this WHERE { $this rdfs:subClassOf+ $this }
+    """ .
+
+s:Kind sh:sparql s:PropositionKind .
+s:PropositionKind a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "A specialization of Proposition must be a declared Relationship." ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rdfs:subClassOf+ o:Proposition .
+            FILTER NOT EXISTS { $this a o:Relationship }
+        }
+    """ .
 
 s:Value a sh:NodeShape ;
     sh:targetClass o:Value ;
@@ -46,39 +72,101 @@ s:Value a sh:NodeShape ;
     ] , [
         sh:path o:content ; sh:datatype xsd:string ;
         sh:minCount 1 ; sh:maxCount 1
-    ] ;
-    sh:sparql [
-        sh:prefixes s:Prefixes ;
-        sh:message "The value must instantiate its defining kind, which must specialize Value." ;
-        sh:select """
-            SELECT $this ?value WHERE {
-                $this o:valueKind ?value .
-                FILTER NOT EXISTS {
-                    $this rdf:type/rdfs:subClassOf* ?value .
-                    ?value rdfs:subClassOf* o:Value .
-                }
-            }
-        """
-    ] , [
-        sh:prefixes s:Prefixes ;
-        sh:message "Use one address for the same defining kind and canonical content." ;
-        sh:select """
-            SELECT $this ?value WHERE {
-                $this o:valueKind ?kind ; o:content ?lexical .
-                ?value o:valueKind ?kind ; o:content ?lexical .
-                FILTER (!sameTerm($this, ?value))
-            }
-        """
     ] .
 
+s:Value sh:sparql s:DefiningKind .
+s:DefiningKind a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "A value must instantiate its defining kind under Value." ;
+    sh:select """
+        SELECT $this ?value WHERE {
+            $this o:valueKind ?value .
+            FILTER NOT EXISTS {
+                $this rdf:type/rdfs:subClassOf* ?value .
+                ?value rdfs:subClassOf* o:Value .
+            }
+        }
+    """ .
+
+s:Value sh:sparql s:ValueAddress .
+s:ValueAddress a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "The value address must follow its defining kind and canonical content." ;
+    sh:select """
+        SELECT $this WHERE {
+            $this o:valueKind ?kind ; o:content ?text .
+            BIND(SHA256(CONCAT(STR(?kind), " ", STR(?text))) AS ?hash)
+            FILTER (STR($this) != CONCAT("https://w3id.org/ontok/id/v/", ?hash))
+        }
+    """ .
+
+# The defining Relationship owns the signature. Its descendants fix positions.
 s:Relationship a sh:NodeShape ;
     sh:targetClass o:Relationship ;
     sh:targetSubjectsOf o:position ;
     sh:class o:Relationship ;
     sh:nodeKind sh:IRI ;
     sh:property [
-        sh:path o:position ; sh:minCount 1 ; sh:class o:Position
+        sh:path rdfs:subClassOf ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:or ( [ sh:in (o:Proposition) ] [ sh:class o:Relationship ] )
+    ] , [
+        sh:path o:position ; sh:class o:Position
     ] .
+
+s:Relationship sh:sparql s:OwnSignature .
+s:OwnSignature a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "Only the defining Relationship declares Positions, and it must own at least one." ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rdfs:subClassOf ?parent .
+            FILTER ((?parent = o:Proposition && NOT EXISTS { $this o:position ?slot }) ||
+                    (?parent != o:Proposition && EXISTS { $this o:position ?slot }))
+        }
+    """ .
+
+s:Relationship sh:sparql s:Narrowing .
+s:Narrowing a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "A narrowing must fix a position and leave at least one open." ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rdfs:subClassOf ?parent .
+            FILTER (?parent != o:Proposition)
+            FILTER (NOT EXISTS {
+                $this rdfs:subClassOf+/o:position ?slot ; ?slot ?filler .
+            } || NOT EXISTS {
+                $this rdfs:subClassOf+/o:position ?open .
+                FILTER NOT EXISTS { $this rdfs:subClassOf* ?k . ?k ?open ?fixed }
+            })
+        }
+    """ .
+
+s:Relationship sh:sparql s:Rebinding .
+s:Rebinding a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "A narrower relationship must leave inherited bindings unchanged." ;
+    sh:select """
+        SELECT $this ?path WHERE {
+            $this rdfs:subClassOf+/o:position ?path ;
+                  rdfs:subClassOf+ ?parent ;
+                  ?path ?new .
+            ?parent ?path ?old .
+        }
+    """ .
+
+s:Relationship sh:sparql s:SignatureOnly .
+s:SignatureOnly a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "A restriction must bind a position from the inherited signature." ;
+    sh:select """
+        SELECT $this ?path WHERE {
+            $this ?path ?v .
+            FILTER (?path NOT IN (rdf:type, rdfs:subClassOf, o:position, rdfs:label,
+                                  rdfs:comment, skos:definition))
+            FILTER NOT EXISTS { $this rdfs:subClassOf+/o:position ?path }
+        }
+    """ .
 
 s:Position a sh:NodeShape ;
     sh:targetClass o:Position ;
@@ -91,112 +179,252 @@ s:Position a sh:NodeShape ;
     ] , [
         sh:path [ sh:inversePath o:position ] ; sh:class o:Relationship ;
         sh:minCount 1 ; sh:maxCount 1
-    ] ;
-    sh:sparql [
-        sh:prefixes s:Prefixes ;
-        sh:message "A position predicate belongs only on propositions applying its owner." ;
-        sh:select """
-            SELECT DISTINCT $this ?value WHERE {
-                ?value $this ?occupant .
-                FILTER NOT EXISTS {
-                    ?value rdf:type/rdfs:subClassOf* o:Proposition ;
-                           o:relationship/o:position $this .
-                }
-            }
-        """
     ] .
 
-s:Proposition a sh:NodeShape ;
-    sh:targetClass o:Proposition ;
-    sh:targetSubjectsOf o:relationship ;
-    sh:class o:Proposition ;
-    sh:nodeKind sh:IRI ;
-    sh:property [
-        sh:path o:relationship ; sh:class o:Relationship ;
-        sh:minCount 1 ; sh:maxCount 1
-    ] ;
-    sh:sparql [
-        sh:prefixes s:Prefixes ;
-        sh:message "A declared position has no occupant." ;
-        sh:select """
-            SELECT $this ?path WHERE {
-                $this o:relationship/o:position ?path .
-                FILTER NOT EXISTS { $this ?path ?occupant }
-            }
-        """
-    ] , [
-        sh:prefixes s:Prefixes ;
-        sh:message "A position has more than one occupant." ;
-        sh:select """
-            SELECT DISTINCT $this ?path WHERE {
-                $this o:relationship/o:position ?path ; ?path ?left, ?right .
-                FILTER (!sameTerm(?left, ?right))
-            }
-        """
-    ] , [
-        sh:prefixes s:Prefixes ;
-        sh:message "The occupant must be an IRI of the kind accepted in this position." ;
-        sh:select """
-            SELECT $this ?path ?value WHERE {
-                $this o:relationship/o:position ?path ; ?path ?value .
-                ?path o:accepts ?kind .
-                FILTER (!isIRI(?value) ||
-                        NOT EXISTS { ?value rdf:type/rdfs:subClassOf* ?kind })
-            }
-        """
-    ] , [
-        sh:prefixes s:Prefixes ;
-        sh:message "The applied relationship does not declare this position." ;
-        sh:select """
-            SELECT $this ?path ?value WHERE {
-                $this ?path ?value .
-                FILTER (?path NOT IN (rdf:type, o:relationship, rdfs:label,
-                                      rdfs:comment, skos:definition))
-                FILTER NOT EXISTS { $this o:relationship/o:position ?path }
-            }
-        """
-    ] , [
-        sh:prefixes s:Prefixes ;
-        sh:message "Use one address for the same relationship and named occupants." ;
-        sh:select """
-            SELECT $this ?value WHERE {
-                $this o:relationship ?rel .
-                ?value o:relationship ?rel .
-                FILTER (!sameTerm($this, ?value))
-                FILTER NOT EXISTS {
-                    ?rel o:position ?slot .
-                    $this ?slot ?item .
-                    FILTER NOT EXISTS { ?value ?slot ?item }
-                }
-            }
-        """
-    ] .
-
-# Catch misspelled core terms even when no class target would select them.
-s:Vocabulary a sh:NodeShape ;
-    sh:targetNode o:Kind ;
-    sh:sparql [
-        sh:prefixes s:Prefixes ;
-        sh:message "This IRI is outside the declared Ontok vocabulary." ;
-        sh:select """
-            SELECT DISTINCT $this ?value WHERE {
-                { ?value ?p ?object } UNION { ?subject ?value ?object }
-                UNION { ?subject ?p ?value }
-                FILTER (isIRI(?value) && STRSTARTS(STR(?value), STR(o:)) &&
-                    ?value NOT IN (o:Entity, o:Value, o:Occurrence, o:Kind,
-                                   o:Relationship, o:Position, o:Proposition,
-                                   o:valueKind, o:content, o:position, o:accepts, o:relationship))
-            }
-        """
-    ] .
-
-s:Position sh:sparql [
+s:Position sh:sparql s:DomainName .
+s:DomainName a sh:SPARQLConstraint ;
     sh:prefixes s:Prefixes ;
-    sh:message "A position needs a domain IRI distinct from structural and annotation predicates." ;
+    sh:message "Use a domain IRI for each position." ;
     sh:select """
         SELECT $this WHERE {
             FILTER (STRSTARTS(STR($this), STR(o:)) ||
-                    $this IN (rdf:type, rdfs:subClassOf, rdfs:label, rdfs:comment, skos:definition))
+                $this IN (rdf:type, rdfs:subClassOf, rdfs:label, rdfs:comment, skos:definition))
         }
-    """
-] .
+    """ .
+
+s:Position sh:sparql s:Owner .
+s:Owner a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "Position edges must describe an application or a narrowing of their owner." ;
+    sh:select """
+        SELECT DISTINCT $this ?value WHERE {
+            ?value $this ?occupant .
+            ?owner o:position $this .
+            FILTER NOT EXISTS { ?value rdf:type/rdfs:subClassOf* ?owner }
+            FILTER NOT EXISTS { ?value rdfs:subClassOf+ ?owner }
+        }
+    """ .
+
+s:Position sh:sparql s:OneOccupant .
+s:OneOccupant a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "A position has more than one occupant on the same subject." ;
+    sh:select """
+        SELECT DISTINCT $this ?value WHERE {
+            ?value $this ?left, ?right .
+            FILTER (!sameTerm(?left, ?right))
+        }
+    """ .
+
+s:Position sh:sparql s:Admissible .
+s:Admissible a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "The occupant must satisfy the accepted kind, including inherited restrictions." ;
+    sh:select """
+        SELECT DISTINCT $this ?value WHERE {
+            $this o:accepts ?kind .
+            ?subject $this ?value .
+            FILTER (!isIRI(?value) || (
+                NOT EXISTS { ?value rdf:type/rdfs:subClassOf* ?kind } &&
+                NOT EXISTS {
+                    ?kind rdfs:subClassOf* ?root .
+                    ?root rdfs:subClassOf o:Proposition .
+                    ?value rdf:type/rdfs:subClassOf* ?root .
+                    FILTER NOT EXISTS {
+                        ?kind rdfs:subClassOf* ?limit .
+                        ?root o:position ?slot .
+                        ?limit ?slot ?fixed .
+                        FILTER NOT EXISTS { ?value ?slot ?fixed }
+                    }
+                }
+            ))
+        }
+    """ .
+
+s:Proposition a sh:NodeShape ;
+    sh:targetClass o:Proposition ;
+    sh:nodeKind sh:IRI .
+
+s:Proposition sh:sparql s:OneRoot .
+s:OneRoot a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "Each proposition has exactly one defining relationship." ;
+    sh:select """
+        SELECT $this WHERE {
+            FILTER (NOT EXISTS {
+                $this rdf:type/rdfs:subClassOf* ?root .
+                ?root rdfs:subClassOf o:Proposition .
+            } || EXISTS {
+                $this rdf:type/rdfs:subClassOf* ?a, ?b .
+                ?a rdfs:subClassOf o:Proposition .
+                ?b rdfs:subClassOf o:Proposition .
+                FILTER (?a != ?b)
+            })
+        }
+    """ .
+
+s:Proposition sh:sparql s:Complete .
+s:Complete a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "A declared position has no occupant." ;
+    sh:select """
+        SELECT $this ?path WHERE {
+            $this rdf:type/rdfs:subClassOf*/o:position ?path .
+            FILTER NOT EXISTS { $this ?path ?occupant }
+        }
+    """ .
+
+s:Proposition sh:sparql s:Closed .
+s:Closed a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "A proposition carries a position foreign to its relationship." ;
+    sh:select """
+        SELECT $this ?path WHERE {
+            $this ?path ?value .
+            FILTER (?path NOT IN (rdf:type, rdfs:label, rdfs:comment, skos:definition))
+            FILTER NOT EXISTS { $this rdf:type/rdfs:subClassOf*/o:position ?path }
+        }
+    """ .
+
+s:Proposition sh:sparql s:Restriction .
+s:Restriction a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "The proposition conflicts with an explicitly claimed narrowing." ;
+    sh:select """
+        SELECT $this ?path WHERE {
+            $this rdf:type/rdfs:subClassOf* ?limit .
+            ?limit rdfs:subClassOf+/o:position ?path ; ?path ?fixed .
+            FILTER NOT EXISTS { $this ?path ?fixed }
+        }
+    """ .
+
+# Check components without depending on any GROUP_CONCAT ordering.
+s:Proposition sh:sparql s:AddressForm .
+s:AddressForm a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "Use the canonical depth, defining relationship and binding components." ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rdf:type/rdfs:subClassOf* ?root .
+            ?root rdfs:subClassOf o:Proposition .
+            BIND(CONCAT("^https://w3id[.]org/ontok/id/p/[1-9][0-9]*/", SHA256(STR(?root)),
+                        "(/[0-9a-f]{64})+$") AS ?pattern)
+            FILTER (!REGEX(STR($this), ?pattern))
+        }
+    """ .
+
+s:Proposition sh:sparql s:ComponentCount .
+s:ComponentCount a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "An address must contain exactly one component per position." ;
+    sh:select """
+        SELECT $this WHERE {
+            $this rdf:type/rdfs:subClassOf*/o:position ?slot .
+        }
+        GROUP BY $this
+        HAVING (STRLEN(STRAFTER(STRAFTER(STR($this), "/id/p/"), "/"))
+                != 64 + 65 * COUNT(DISTINCT ?slot))
+    """ .
+
+s:Proposition sh:sparql s:Component .
+s:Component a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "The address must include every position and occupant pair." ;
+    sh:select """
+        SELECT $this ?path WHERE {
+            $this rdf:type/rdfs:subClassOf*/o:position ?path ; ?path ?v .
+            BIND(CONCAT("/", SHA256(CONCAT(STR(?path), " ", STR(?v)))) AS ?token)
+            FILTER (!CONTAINS(STRAFTER(STRAFTER(STR($this), "/id/p/"), "/"), ?token))
+        }
+    """ .
+
+s:Proposition sh:sparql s:ComponentOrder .
+s:ComponentOrder a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "Order binding components by expanded position IRI." ;
+    sh:select """
+        SELECT DISTINCT $this WHERE {
+            $this rdf:type/rdfs:subClassOf*/o:position ?a, ?b ; ?a ?x ; ?b ?y .
+            FILTER (STR(?a) < STR(?b))
+            BIND(CONCAT("/", SHA256(CONCAT(STR(?a), " ", STR(?x)))) AS ?first)
+            BIND(CONCAT("/", SHA256(CONCAT(STR(?b), " ", STR(?y)))) AS ?last)
+            FILTER (STRLEN(STRBEFORE(STR($this), ?first)) >= STRLEN(STRBEFORE(STR($this), ?last)))
+        }
+    """ .
+
+# A decreasing positive integer rules out cycles of any length.
+s:Proposition sh:sparql s:Acyclic .
+s:Acyclic a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "Nested propositions must have smaller depth than their containers." ;
+    sh:select """
+        SELECT $this ?path WHERE {
+            $this rdf:type/rdfs:subClassOf*/o:position ?path ; ?path ?value .
+            ?value rdf:type/rdfs:subClassOf* o:Proposition .
+            BIND(xsd:integer(STRBEFORE(STRAFTER(STR($this), "/id/p/"), "/")) AS ?parent)
+            BIND(xsd:integer(STRBEFORE(STRAFTER(STR(?value), "/id/p/"), "/")) AS ?child)
+            FILTER (!BOUND(?parent) || !BOUND(?child) || ?parent <= ?child)
+        }
+    """ .
+
+s:Proposition sh:sparql s:Depth .
+s:Depth a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "Depth above one requires an immediate child of depth one less." ;
+    sh:select """
+        SELECT $this WHERE {
+            BIND(xsd:integer(STRBEFORE(STRAFTER(STR($this), "/id/p/"), "/")) AS ?depth)
+            FILTER (?depth > 1)
+            FILTER NOT EXISTS {
+                $this rdf:type/rdfs:subClassOf*/o:position ?slot ; ?slot ?child .
+                ?child rdf:type/rdfs:subClassOf* o:Proposition .
+                FILTER (xsd:integer(STRBEFORE(STRAFTER(STR(?child), "/id/p/"), "/")) = ?depth - 1)
+            }
+        }
+    """ .
+
+# Guard reserved names even when a misspelling bypasses class targeting.
+s:Vocabulary a sh:NodeShape ; sh:targetNode o:Kind .
+
+s:Vocabulary sh:sparql s:ReservedTerm .
+s:ReservedTerm a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "This IRI is outside the declared Ontok vocabulary." ;
+    sh:select """
+        SELECT DISTINCT $this ?value WHERE {
+            { ?value ?p ?obj } UNION { ?sub ?value ?obj } UNION { ?sub ?p ?value }
+            FILTER (isIRI(?value) && STRSTARTS(STR(?value), STR(o:)) &&
+                ?value NOT IN (o:Entity, o:Value, o:Occurrence, o:Kind, o:Relationship,
+                               o:Position, o:Proposition, o:valueKind, o:content, o:position, o:accepts))
+        }
+    """ .
+
+s:Vocabulary sh:sparql s:ReservedAddress .
+s:ReservedAddress a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "Only canonical values and propositions occupy the identity namespace." ;
+    sh:select """
+        SELECT DISTINCT $this ?value WHERE {
+            { ?value ?p ?obj } UNION { ?sub ?value ?obj } UNION { ?sub ?p ?value }
+            FILTER (isIRI(?value) && STRSTARTS(STR(?value), "https://w3id.org/ontok/id/"))
+            FILTER NOT EXISTS { ?value rdf:type/rdfs:subClassOf* o:Proposition }
+            FILTER NOT EXISTS { ?value rdf:type/rdfs:subClassOf* o:Value }
+        }
+    """ .
+
+# Every explicitly named occupant class must have a declaration of its own.
+s:Position sh:sparql s:OccupantKind .
+s:OccupantKind a sh:SPARQLConstraint ;
+    sh:prefixes s:Prefixes ;
+    sh:message "Each domain type of an occupant must be declared as a Kind." ;
+    sh:select """
+        SELECT DISTINCT $this ?value WHERE {
+            ?subject $this ?item .
+            ?item rdf:type ?value .
+            FILTER (?value NOT IN (<http://www.w3.org/2002/07/owl#Class>,
+                                   <http://www.w3.org/2002/07/owl#ObjectProperty>,
+                                   <http://www.w3.org/2002/07/owl#NamedIndividual>,
+                                   rdfs:Class, rdf:Property))
+            FILTER NOT EXISTS { ?value rdf:type/rdfs:subClassOf* o:Kind }
+        }
+    """ .

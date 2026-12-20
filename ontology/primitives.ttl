@@ -28,12 +28,13 @@ o:Kind a owl:Class, o:Kind ;
     skos:definition "A classification defining the characteristics and relationships shared by its instances."@en .
 
 o:Relationship a owl:Class, o:Kind ;
+    rdfs:subClassOf o:Kind ;
     rdfs:label "Relationship"@en ;
-    skos:definition "A defined connection among subjects with named positions and rules governing what may occupy them."@en .
+    skos:definition "A Kind of Proposition whose named Positions specify a connection among subjects."@en .
 
 o:Position a owl:Class, o:Kind ;
     rdfs:label "Position"@en ;
-    skos:definition "A named place within a relationship specifying how a participant contributes to its meaning and which kind may occupy it."@en .
+    skos:definition "A named place within a Relationship specifying how a participant contributes to its meaning and which Kind may occupy it."@en .
 
 o:Proposition a owl:Class, o:Kind ;
     rdfs:label "Proposition"@en ;
@@ -63,9 +64,3 @@ o:accepts a owl:ObjectProperty ;
     skos:definition "Identifies the kind of referent admissible in this position."@en ;
     rdfs:domain o:Position ;
     rdfs:range o:Kind .
-
-o:relationship a owl:ObjectProperty ;
-    rdfs:label "relationship"@en ;
-    skos:definition "Identifies the relationship applied by this proposition."@en ;
-    rdfs:domain o:Proposition ;
-    rdfs:range o:Relationship .

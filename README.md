@@ -2,30 +2,45 @@
 
 Ontok is a shared language for describing what an organization knows and the work it does. This draft specifies its foundation.
 
-The central idea is that **a proposition has an address of its own**. Several parties can refer to the same content while disagreeing about it. The content survives a change in who refers to it, why they refer to it or what they believe.
+**A proposition has an address of its own.** Several parties can refer to the same content while disagreeing about it. The content survives a change in who refers to it, why they refer to it or what they believe.
 
 ## Seven primitives
 
 | Form | Distinction |
 | --- | --- |
-| Entity | What retains its identity as its characteristics change? |
-| Value | When do two descriptions express the same content of the same kind? |
+| Entity | What remains the same individual as its characteristics change? |
+| Value | What content, interpreted according to which kind? |
 | Occurrence | Which particular happening are we referring to? |
 | Kind | What do instances of this classification share? |
-| Relationship | What connection are we describing? |
+| Relationship | What kind of proposition connects these participants? |
 | Position | What part does each participant play in that connection? |
 | Proposition | What complete content can be considered true or false? |
 
-A relationship declares its positions. A proposition fills them. Each position connects the proposition directly to its occupant, which can itself be a proposition. This produces a traversable graph while preserving the meaning of each participant's contribution.
+## One relationship, several uses
 
-## Read the foundation
+An approval connects an approver and a request. A report can require an approval as its subject. A payment cannot fill that position simply because it also involves the same person and request.
 
-- [The seven primitives](rfc/primitives.md) defines the meanings, identity conditions and rules for composition.
-- [OWL vocabulary](ontology/primitives.ttl) publishes those definitions in RDF.
-- [SHACL shapes](ontology/primitives.shapes.ttl) check the structure of declarations and propositions.
+The question “Who approved R7?” fixes the request and leaves the approver open. The following extract uses the prefixes and declarations in the [conformance graphs](rfc/primitives.md#6-conformance-graphs).
 
-For RDF validation, combine the vocabulary, domain declarations and data in one graph. Supply the shapes separately to a processor supporting SHACL Core and SHACL-SPARQL. No inference step is required.
+```turtle
+x:Approval a o:Relationship ; rdfs:subClassOf o:Proposition ;
+    o:position x:approver, x:request .
+x:approver a o:Position ; o:accepts x:Person .
+x:request a o:Position ; o:accepts x:Request .
 
-The broader organizational vocabulary remains outside this draft. A conforming graph can identify a proposition without deciding its truth or prescribing how anyone should act on it.
+x:ForR7 a o:Relationship ; rdfs:subClassOf x:Approval ;
+    x:request x:R7 .
+```
+
+Every complete approval involving R7 matches, including those described before the question existed. The defining relationship and its named occupants determine each answer's address. The question leaves that address unchanged.
+
+The graph distinguishes matching content from evidence that an approval took place. Establishing truth and governing work fall outside this draft.
+
+## Read and verify
+
+- [The specification](rfc/primitives.md) defines composition, narrowing and canonical interchange addresses.
+- [The OWL vocabulary](ontology/primitives.ttl) declares the seven classes and four structural predicates.
+- [The SHACL shapes](ontology/primitives.shapes.ttl) validate declarations and content with SHACL Core and SHACL-SPARQL.
+- [Run the conformance cases](AGENTS.md#run-the-conformance-cases) to check the embedded graphs and exact query answers.
 
 [Apache License 2.0](LICENSE) · [Notice](NOTICE)
